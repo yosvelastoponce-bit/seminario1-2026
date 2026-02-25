@@ -1,1 +1,1 @@
-pd.DataFrame(df, columns=12, index=True)
+cantidad_usuarios_activos
