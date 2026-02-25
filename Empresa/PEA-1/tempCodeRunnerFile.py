@@ -1,1 +1,0 @@
-df.groupby("Sector Empresa")["Empresa"].nunique().sort_values(ascending=False)
