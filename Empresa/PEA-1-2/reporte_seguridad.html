@@ -1,0 +1,173 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Reporte de Seguridad</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f4f4f4; padding: 30px; font-family: sans-serif; }
+        .header-box { background: #721c24; color: white; padding: 20px; border-radius: 8px; margin-bottom: 25px; }
+        .kpi-card { background: white; padding: 20px; border-radius: 8px; text-align: center; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .kpi-value { font-size: 2rem; font-weight: bold; color: #721c24; }
+        .section { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); margin-top: 20px; }
+        h4 { border-bottom: 2px solid #f8d7da; padding-bottom: 10px; margin-bottom: 15px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header-box text-center">
+            <h1>Reporte de Seguridad y Accesos</h1>
+            <p>Control de usuarios y niveles de permiso</p>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-md-4">
+                <div class="kpi-card">
+                    <div>Total Registros</div>
+                    <div class="kpi-value">468</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="kpi-card">
+                    <div class="text-success">Usuarios Activos</div>
+                    <div class="kpi-value text-success">410</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="kpi-card">
+                    <div class="text-danger">Usuarios Inactivos</div>
+                    <div class="kpi-value text-danger">58</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6">
+                <div class="section">
+                    <h4>Roles Comunes</h4>
+                    <table border="1" class="dataframe table table-hover">
+  <thead>
+    <tr style="text-align: right;">
+      <th>nombre_rol</th>
+      <th>Cantidad</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>usuario</td>
+      <td>406</td>
+    </tr>
+    <tr>
+      <td>administrador</td>
+      <td>40</td>
+    </tr>
+    <tr>
+      <td>super_administrador</td>
+      <td>16</td>
+    </tr>
+    <tr>
+      <td>documentos</td>
+      <td>6</td>
+    </tr>
+  </tbody>
+</table>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="section">
+                    <h4>Top 5 Usuarios con más Permisos</h4>
+                    <table border="1" class="dataframe table table-borderless align-middle">
+  <thead>
+    <tr style="text-align: right;">
+      <th>nombre_usuario</th>
+      <th>Total Permisos</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>ADMINISTRADOR</td>
+      <td>16</td>
+    </tr>
+    <tr>
+      <td>JAVIER HUGO</td>
+      <td>16</td>
+    </tr>
+    <tr>
+      <td>KAROL</td>
+      <td>14</td>
+    </tr>
+    <tr>
+      <td>DAYSI JOHAIRA</td>
+      <td>12</td>
+    </tr>
+    <tr>
+      <td>DHALIA YUBITZA VIRGINIA</td>
+      <td>10</td>
+    </tr>
+  </tbody>
+</table>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-12">
+                <div class="section">
+                    <h4>Tipos de Permisos (Frecuencia)</h4>
+                    <table border="1" class="dataframe table table-sm table-striped">
+  <thead>
+    <tr style="text-align: right;">
+      <th>nombre_permiso</th>
+      <th>Frecuencia</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>documentos</td>
+      <td>215</td>
+    </tr>
+    <tr>
+      <td>roles</td>
+      <td>207</td>
+    </tr>
+    <tr>
+      <td>enviar_documento</td>
+      <td>8</td>
+    </tr>
+    <tr>
+      <td>personas</td>
+      <td>5</td>
+    </tr>
+    <tr>
+      <td>areas</td>
+      <td>5</td>
+    </tr>
+    <tr>
+      <td>cargos</td>
+      <td>5</td>
+    </tr>
+    <tr>
+      <td>asistencias</td>
+      <td>5</td>
+    </tr>
+    <tr>
+      <td>agregar</td>
+      <td>5</td>
+    </tr>
+    <tr>
+      <td>elimiar</td>
+      <td>5</td>
+    </tr>
+    <tr>
+      <td>users</td>
+      <td>4</td>
+    </tr>
+  </tbody>
+</table>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

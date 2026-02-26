@@ -21,6 +21,7 @@ print(f"Personas activas: {cantidad_activos}")
 cantidad_inactivos= total_datos - cantidad_activos
 # print(f"Personas inactivas: {len(cantidad_inactivos)}")
 print(f"Personas inactivas: {cantidad_inactivos}")
+
 #Filtrar cantidad de cargos
 cantidad_cargos= df["nombre_cargo"].nunique()
 print(f"\nCantidad de cargos: {cantidad_cargos}")
@@ -31,8 +32,8 @@ print(f"\nCargos mas frecuentes:\n{df["nombre_cargo"].value_counts()}")
 #Filtar la cantidad de areas
 cantidad_areas= df["nombre_area"].nunique()
 print(f"\nCantidad de areas: {cantidad_areas}")
-# Arreas con mas personal
-print(f"\nArreas con mas personal:\n{df["nombre_area"].value_counts()}")
+# Areas con mas personal
+print(f"\nAreas con mas personal:\n{df["nombre_area"].value_counts()}")
 
 
 
