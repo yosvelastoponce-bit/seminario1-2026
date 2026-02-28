@@ -22,7 +22,7 @@ model.eval()
 # -----------------------------
 #url_o_ruta = "/home/calero/Descargas/istockphoto-1481370371-1024x1024.jpg"
 #url_o_ruta = "/home/calero/Descargas/chef-apuntando-la-lateral-sobre-fondo-blanco.jpg"
-url_o_ruta  = "https://media.gettyimages.com/id/1310932603/es/foto/agricultor-sosteniendo-anteojos-protectores-y-guantes-cortando-hierba-en-el-patio-trasero.jpg?s=612x612&w=gi&k=20&c=7JNqI9WvFJseME0dYm65hkAdeNWQPFkbwvuSHx2lpEU="
+url_o_ruta  = "https://img.freepik.com/foto-gratis/trabajador-gafas-seguridad-sitio-construccion_23-2148784073.jpg"
 try:
     if os.path.exists(url_o_ruta):
         print(f"Cargando archivo local: {url_o_ruta}")
