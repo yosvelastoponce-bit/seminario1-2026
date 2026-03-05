@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>PEA-3 — Dashboard Detecciones</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;700&family=Bebas+Neue&family=IBM+Plex+Sans:wght@300;400;600&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg:     #07080d;
+      --card:   #0f1018;
+      --card2:  #13141f;
+      --border: #1a1b2e;
+      --accent: #00ffcc;
+      --purple: #7c3aed;
+      --red:    #ff3355;
+      --yellow: #fbbf24;
+      --green:  #22c55e;
+      --blue:   #38bdf8;
+      --text:   #dde1f0;
+      --muted:  #4a4d6a;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'IBM Plex Sans', sans-serif;
+    }
+
+    /* Grid bg */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image:
+        linear-gradient(rgba(0,255,204,.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,255,204,.02) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none; z-index: 0;
+    }
+
+    /* Glow */
+    body::after {
+      content: '';
+      position: fixed; top: -200px; left: 50%;
+      transform: translateX(-50%);
+      width: 800px; height: 600px;
+      background: radial-gradient(ellipse, rgba(124,58,237,.1) 0%, transparent 70%);
+      pointer-events: none; z-index: 0;
+    }
+
+    /* ── Layout ── */
+    .page { position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; padding: 0 24px 60px; }
+
+    /* ── Top bar ── */
+    .topbar {
+      display: flex; align-items: center;
+      justify-content: space-between;
+      padding: 20px 0 0;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 32px;
+      padding-bottom: 20px;
+    }
+
+    .topbar-left { display: flex; align-items: center; gap: 16px; }
+
+    .logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.6rem; letter-spacing: .08em;
+      background: linear-gradient(135deg, #fff 40%, var(--accent));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .tag {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 9px; letter-spacing: .2em; text-transform: uppercase;
+      color: var(--accent);
+      border: 1px solid rgba(0,255,204,.2);
+      background: rgba(0,255,204,.05);
+      padding: 3px 10px; border-radius: 2px;
+    }
+
+    .topbar-right {
+      display: flex; align-items: center; gap: 12px;
+    }
+
+    .refresh-btn {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px; letter-spacing: .12em; text-transform: uppercase;
+      color: var(--accent); background: transparent;
+      border: 1px solid rgba(0,255,204,.3);
+      padding: 6px 14px; border-radius: 2px; cursor: pointer;
+      transition: all .2s; display: flex; align-items: center; gap: 6px;
+    }
+    .refresh-btn:hover { background: rgba(0,255,204,.08); }
+    .refresh-btn.spinning .icon { animation: spin .7s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .live-badge {
+      display: flex; align-items: center; gap: 6px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 9px; color: var(--muted); letter-spacing: .1em;
+    }
+    .live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); box-shadow: 0 0 6px var(--green); animation: pulse 2s ease-in-out infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+    /* ── Stats row ── */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px; margin-bottom: 28px;
+    }
+
+    @media (max-width: 700px) { .stats { grid-template-columns: repeat(2,1fr); } }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 16px 18px;
+      position: relative; overflow: hidden;
+    }
+
+    .stat-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    }
+    .stat-card.c-accent::before { background: var(--accent); }
+    .stat-card.c-purple::before { background: var(--purple); }
+    .stat-card.c-blue::before   { background: var(--blue); }
+    .stat-card.c-yellow::before { background: var(--yellow); }
+
+    .stat-label {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 9px; color: var(--muted);
+      letter-spacing: .15em; text-transform: uppercase; margin-bottom: 8px;
+    }
+
+    .stat-value {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.2rem; letter-spacing: .04em; line-height: 1;
+      color: #fff;
+    }
+
+    .stat-sub {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px; color: var(--muted); margin-top: 4px;
+    }
+
+    /* ── Filters ── */
+    .filters {
+      display: flex; align-items: center; gap: 10px;
+      margin-bottom: 20px; flex-wrap: wrap;
+    }
+
+    .filter-label {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px; color: var(--muted); letter-spacing: .1em;
+    }
+
+    .filter-btn {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px; letter-spacing: .08em;
+      color: var(--muted); background: var(--card);
+      border: 1px solid var(--border);
+      padding: 5px 12px; border-radius: 2px; cursor: pointer;
+      transition: all .15s;
+    }
+    .filter-btn:hover { color: var(--text); border-color: var(--muted); }
+    .filter-btn.active { color: var(--accent); border-color: rgba(0,255,204,.4); background: rgba(0,255,204,.06); }
+
+    .sort-select {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px; color: var(--text);
+      background: var(--card); border: 1px solid var(--border);
+      padding: 5px 10px; border-radius: 2px; cursor: pointer;
+      outline: none; margin-left: auto;
+    }
+
+    /* ── View toggle ── */
+    .view-toggle {
+      display: flex; gap: 4px;
+    }
+    .view-btn {
+      width: 30px; height: 28px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 2px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--muted); transition: all .15s;
+    }
+    .view-btn.active { color: var(--accent); border-color: rgba(0,255,204,.3); background: rgba(0,255,204,.06); }
+    .view-btn svg { width: 14px; height: 14px; }
+
+    /* ── Grid view ── */
+    #detections-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 14px;
+    }
+
+    .det-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 3px; overflow: hidden;
+      cursor: pointer;
+      transition: border-color .2s, transform .2s;
+      animation: fadeUp .3s ease both;
+    }
+
+    .det-card:hover {
+      border-color: rgba(0,255,204,.3);
+      transform: translateY(-2px);
+    }
+
+    @keyframes fadeUp { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:none} }
+
+    .det-card-img {
+      width: 100%; aspect-ratio: 1; object-fit: cover; display: block;
+      background: #07070d;
+    }
+
+    .det-card-img-placeholder {
+      width: 100%; aspect-ratio: 1;
+      background: #07070d;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .det-card-img-placeholder svg { width: 28px; height: 28px; stroke: var(--muted); }
+
+    .det-card-body { padding: 10px 12px 12px; border-top: 1px solid var(--border); }
+
+    .det-card-clase {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.1rem; letter-spacing: .06em; color: #fff;
+      margin-bottom: 4px;
+    }
+
+    .det-card-meta {
+      display: flex; justify-content: space-between; align-items: center;
+    }
+
+    .det-card-conf {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px; font-weight: 700;
+    }
+
+    .det-card-time {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 9px; color: var(--muted);
+    }
+
+    /* Conf color */
+    .conf-high  { color: var(--accent); }
+    .conf-mid   { color: var(--yellow); }
+    .conf-low   { color: var(--red); }
+
+    /* ── List view ── */
+    #detections-list { display: none; }
+
+    .list-header {
+      display: grid;
+      grid-template-columns: 60px 1fr 120px 120px 140px 40px;
+      gap: 12px; padding: 8px 14px;
+      border: 1px solid var(--border);
+      border-radius: 3px 3px 0 0;
+      background: var(--card2);
+      margin-bottom: 2px;
+    }
+
+    .list-col-head {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 9px; color: var(--muted);
+      letter-spacing: .12em; text-transform: uppercase;
+    }
+
+    .list-row {
+      display: grid;
+      grid-template-columns: 60px 1fr 120px 120px 140px 40px;
+      gap: 12px; padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-top: none;
+      background: var(--card);
+      align-items: center;
+      cursor: pointer;
+      transition: background .15s;
+      animation: fadeUp .25s ease both;
+    }
+
+    .list-row:hover { background: var(--card2); }
+    .list-row:last-child { border-radius: 0 0 3px 3px; }
+
+    .list-thumb {
+      width: 48px; height: 48px; border-radius: 2px;
+      object-fit: cover; display: block;
+      background: #07070d;
+    }
+
+    .list-clase {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1rem; letter-spacing: .04em; color: #fff;
+    }
+
+    .list-conf {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px; font-weight: 700;
+    }
+
+    .list-id {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px; color: var(--muted);
+    }
+
+    .list-time {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px; color: var(--muted);
+    }
+
+    .list-link a {
+      color: var(--accent); font-size: 11px;
+      text-decoration: none;
+    }
+
+    /* ── Modal ── */
+    #modal {
+      position: fixed; inset: 0; z-index: 100;
+      background: rgba(0,0,0,.8);
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none;
+      transition: opacity .2s;
+    }
+    #modal.open { opacity: 1; pointer-events: all; }
+
+    .modal-box {
+      background: var(--card2);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      width: 90%; max-width: 540px;
+      overflow: hidden;
+      transform: scale(.96);
+      transition: transform .2s;
+    }
+    #modal.open .modal-box { transform: scale(1); }
+
+    .modal-head {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-title {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px; color: var(--muted);
+      letter-spacing: .15em; text-transform: uppercase;
+    }
+
+    .modal-close {
+      background: none; border: none; cursor: pointer;
+      color: var(--muted); font-size: 18px; line-height: 1;
+      transition: color .15s;
+    }
+    .modal-close:hover { color: var(--text); }
+
+    #modal-img {
+      width: 100%; aspect-ratio: 1; object-fit: cover; display: block;
+    }
+
+    .modal-body { padding: 18px; }
+
+    .modal-clase {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.2rem; letter-spacing: .06em; color: #fff;
+      margin-bottom: 12px;
+    }
+
+    .modal-row {
+      display: flex; gap: 24px; margin-bottom: 14px; flex-wrap: wrap;
+    }
+
+    .modal-field { }
+    .modal-field-label {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 9px; color: var(--muted);
+      letter-spacing: .15em; text-transform: uppercase; margin-bottom: 4px;
+    }
+    .modal-field-value {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 13px; color: var(--text);
+    }
+
+    .modal-bar-track {
+      height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; margin-top: 6px;
+    }
+    .modal-bar-fill { height: 100%; border-radius: 3px; transition: width .4s ease; }
+
+    .modal-url {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 9px; color: var(--muted);
+      word-break: break-all; margin-top: 8px;
+    }
+    .modal-url a { color: var(--accent); }
+
+    /* ── Empty / Loading ── */
+    .empty {
+      grid-column: 1 / -1;
+      text-align: center; padding: 60px 20px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px; color: var(--muted);
+    }
+
+    .loader {
+      display: inline-block; width: 18px; height: 18px;
+      border: 2px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+      margin-right: 8px; vertical-align: middle;
+    }
+
+    /* ── Footer ── */
+    footer {
+      margin-top: 40px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      display: flex; justify-content: space-between;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px; color: var(--muted);
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+
+<div class="page">
+
+  <!-- Top bar -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="logo">PEA-3</div>
+      <div class="tag">// Dashboard Detecciones</div>
+    </div>
+    <div class="topbar-right">
+      <div class="live-badge">
+        <div class="live-dot"></div>
+        <span id="last-update">—</span>
+      </div>
+      <button class="refresh-btn" onclick="loadAll()">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12">
+          <path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+        </svg>
+        Actualizar
+      </button>
+      <div class="view-toggle">
+        <button class="view-btn active" id="btn-grid" onclick="setView('grid')" title="Cuadrícula">
+          <svg viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="1" width="6" height="6" rx="1"/><rect x="9" y="1" width="6" height="6" rx="1"/><rect x="1" y="9" width="6" height="6" rx="1"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>
+        </button>
+        <button class="view-btn" id="btn-list" onclick="setView('list')" title="Lista">
+          <svg viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="2" width="14" height="2" rx="1"/><rect x="1" y="7" width="14" height="2" rx="1"/><rect x="1" y="12" width="14" height="2" rx="1"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats">
+    <div class="stat-card c-accent">
+      <div class="stat-label">Total detecciones</div>
+      <div class="stat-value" id="stat-total">—</div>
+      <div class="stat-sub">registros guardados</div>
+    </div>
+    <div class="stat-card c-purple">
+      <div class="stat-label">Clase más detectada</div>
+      <div class="stat-value" id="stat-top-clase" style="font-size:1.4rem">—</div>
+      <div class="stat-sub" id="stat-top-count">—</div>
+    </div>
+    <div class="stat-card c-blue">
+      <div class="stat-label">Confianza promedio</div>
+      <div class="stat-value" id="stat-avg">—</div>
+      <div class="stat-sub">% promedio</div>
+    </div>
+    <div class="stat-card c-yellow">
+      <div class="stat-label">Última detección</div>
+      <div class="stat-value" id="stat-last" style="font-size:1.2rem">—</div>
+      <div class="stat-sub" id="stat-last-time">—</div>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="filters">
+    <span class="filter-label">Clase:</span>
+    <button class="filter-btn active" data-clase="all" onclick="filterBy('all')">Todas</button>
+    <div id="clase-filters"></div>
+
+    <select class="sort-select" id="sort-select" onchange="applySort()">
+      <option value="desc">Más recientes primero</option>
+      <option value="asc">Más antiguos primero</option>
+      <option value="conf-desc">Mayor confianza</option>
+      <option value="conf-asc">Menor confianza</option>
+    </select>
+  </div>
+
+  <!-- Grid -->
+  <div id="detections-grid">
+    <div class="empty"><span class="loader"></span> Cargando detecciones...</div>
+  </div>
+
+  <!-- List -->
+  <div id="detections-list">
+    <div class="list-header">
+      <div class="list-col-head">Imagen</div>
+      <div class="list-col-head">Clase</div>
+      <div class="list-col-head">Confianza</div>
+      <div class="list-col-head">ID</div>
+      <div class="list-col-head">Fecha / Hora</div>
+      <div class="list-col-head">Ver</div>
+    </div>
+    <div id="list-body"></div>
+  </div>
+
+  <footer>
+    <span>PEA-3 · Teachable Machine Dashboard</span>
+    <span>Supabase · <a href="index.html">← Volver al clasificador</a></span>
+  </footer>
+</div>
+
+<!-- Modal -->
+<div id="modal" onclick="closeModal(event)">
+  <div class="modal-box">
+    <div class="modal-head">
+      <span class="modal-title">// Detalle de detección</span>
+      <button class="modal-close" onclick="closeModalDirect()">✕</button>
+    </div>
+    <img id="modal-img" src="" alt="captura"/>
+    <div class="modal-body">
+      <div class="modal-clase" id="modal-clase">—</div>
+      <div class="modal-row">
+        <div class="modal-field">
+          <div class="modal-field-label">Confianza</div>
+          <div class="modal-field-value" id="modal-conf">—</div>
+          <div class="modal-bar-track">
+            <div class="modal-bar-fill" id="modal-bar" style="width:0%"></div>
+          </div>
+        </div>
+        <div class="modal-field">
+          <div class="modal-field-label">ID</div>
+          <div class="modal-field-value" id="modal-id">—</div>
+        </div>
+        <div class="modal-field">
+          <div class="modal-field-label">Fecha y hora</div>
+          <div class="modal-field-value" id="modal-time">—</div>
+        </div>
+      </div>
+      <div class="modal-url" id="modal-url"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ── Supabase ──────────────────────────────────────────────────────
+  const SUPABASE_URL = "https://vvsbwpjxwdpzuepwccug.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_tbI54mdG90hfyeegHd6jXA_bGA0xvz4";
+  const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  let allData     = [];
+  let filtered    = [];
+  let activeClase = 'all';
+  let currentView = 'grid';
+
+  // ── Cargar todo ───────────────────────────────────────────────────
+  async function loadAll() {
+    const btn = document.querySelector('.refresh-btn');
+    btn.classList.add('spinning');
+
+    const { data, error } = await db
+      .from('detecciones')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    btn.classList.remove('spinning');
+
+    if (error) {
+      console.error(error);
+      document.getElementById('detections-grid').innerHTML =
+        '<div class="empty">Error al cargar: ' + error.message + '</div>';
+      return;
+    }
+
+    allData = data || [];
+    updateStats();
+    buildClaseFilters();
+    applyFilter();
+
+    const now = new Date();
+    document.getElementById('last-update').textContent =
+      'Actualizado ' + now.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
+  }
+
+  // ── Stats ─────────────────────────────────────────────────────────
+  function updateStats() {
+    document.getElementById('stat-total').textContent = allData.length;
+
+    if (allData.length === 0) return;
+
+    // Top clase
+    const counts = {};
+    allData.forEach(r => { counts[r.clase] = (counts[r.clase] || 0) + 1; });
+    const topClase = Object.entries(counts).sort((a,b) => b[1]-a[1])[0];
+    document.getElementById('stat-top-clase').textContent = topClase[0].toUpperCase();
+    document.getElementById('stat-top-count').textContent = topClase[1] + ' detecciones';
+
+    // Promedio confianza
+    const avg = allData.reduce((s,r) => s + parseFloat(r.confianza), 0) / allData.length;
+    document.getElementById('stat-avg').textContent = avg.toFixed(1) + '%';
+
+    // Última
+    const last = allData[0];
+    const fecha = new Date(last.created_at);
+    document.getElementById('stat-last').textContent = last.clase.toUpperCase();
+    document.getElementById('stat-last-time').textContent =
+      fecha.toLocaleDateString('es-MX', { day:'2-digit', month:'short' }) + ' ' +
+      fecha.toLocaleTimeString('es-MX', { hour:'2-digit', minute:'2-digit' });
+  }
+
+  // ── Filtros por clase ─────────────────────────────────────────────
+  function buildClaseFilters() {
+    const clases = [...new Set(allData.map(r => r.clase))];
+    const cont = document.getElementById('clase-filters');
+    cont.innerHTML = '';
+    clases.forEach(c => {
+      const btn = document.createElement('button');
+      btn.className = 'filter-btn' + (activeClase === c ? ' active' : '');
+      btn.textContent = c;
+      btn.dataset.clase = c;
+      btn.onclick = () => filterBy(c);
+      cont.appendChild(btn);
+    });
+  }
+
+  function filterBy(clase) {
+    activeClase = clase;
+    document.querySelectorAll('.filter-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.clase === clase || b.textContent === clase);
+    });
+    applyFilter();
+  }
+
+  function applyFilter() {
+    filtered = activeClase === 'all'
+      ? [...allData]
+      : allData.filter(r => r.clase === activeClase);
+    applySort();
+  }
+
+  function applySort() {
+    const val = document.getElementById('sort-select').value;
+    if (val === 'asc')       filtered.sort((a,b) => new Date(a.created_at) - new Date(b.created_at));
+    else if (val === 'desc') filtered.sort((a,b) => new Date(b.created_at) - new Date(a.created_at));
+    else if (val === 'conf-desc') filtered.sort((a,b) => b.confianza - a.confianza);
+    else if (val === 'conf-asc')  filtered.sort((a,b) => a.confianza - b.confianza);
+    render();
+  }
+
+  // ── Render ────────────────────────────────────────────────────────
+  function render() {
+    if (currentView === 'grid') renderGrid();
+    else renderList();
+  }
+
+  function confClass(v) {
+    return v >= 90 ? 'conf-high' : v >= 75 ? 'conf-mid' : 'conf-low';
+  }
+
+  function confColor(v) {
+    return v >= 90 ? 'var(--accent)' : v >= 75 ? 'var(--yellow)' : 'var(--red)';
+  }
+
+  function fmtTime(iso) {
+    const d = new Date(iso);
+    return d.toLocaleDateString('es-MX', { day:'2-digit', month:'short' }) + ' ' +
+           d.toLocaleTimeString('es-MX', { hour:'2-digit', minute:'2-digit' });
+  }
+
+  function renderGrid() {
+    const grid = document.getElementById('detections-grid');
+    if (filtered.length === 0) {
+      grid.innerHTML = '<div class="empty">Sin detecciones para esta clase.</div>';
+      return;
+    }
+    grid.innerHTML = '';
+    filtered.forEach((row, i) => {
+      const conf = parseFloat(row.confianza);
+      const card = document.createElement('div');
+      card.className = 'det-card';
+      card.style.animationDelay = (i * 30) + 'ms';
+      card.onclick = () => openModal(row);
+
+      const imgHtml = row.imagen_url
+        ? `<img class="det-card-img" src="${row.imagen_url}" alt="${row.clase}" loading="lazy"/>`
+        : `<div class="det-card-img-placeholder"><svg fill="none" viewBox="0 0 24 24" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909M3 21l6.75-6.75 3 3m-6.75.75h15a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v13.5A1.5 1.5 0 003.75 21z"/></svg></div>`;
+
+      card.innerHTML = imgHtml + `
+        <div class="det-card-body">
+          <div class="det-card-clase">${row.clase.toUpperCase()}</div>
+          <div class="det-card-meta">
+            <span class="det-card-conf ${confClass(conf)}">${conf.toFixed(1)}%</span>
+            <span class="det-card-time">${fmtTime(row.created_at)}</span>
+          </div>
+        </div>`;
+      grid.appendChild(card);
+    });
+  }
+
+  function renderList() {
+    const body = document.getElementById('list-body');
+    if (filtered.length === 0) {
+      body.innerHTML = '<div class="empty" style="border:1px solid var(--border)">Sin detecciones.</div>';
+      return;
+    }
+    body.innerHTML = '';
+    filtered.forEach((row, i) => {
+      const conf = parseFloat(row.confianza);
+      const tr = document.createElement('div');
+      tr.className = 'list-row';
+      tr.style.animationDelay = (i * 20) + 'ms';
+      tr.onclick = () => openModal(row);
+
+      const imgHtml = row.imagen_url
+        ? `<img class="list-thumb" src="${row.imagen_url}" alt="${row.clase}" loading="lazy"/>`
+        : `<div class="list-thumb" style="display:flex;align-items:center;justify-content:center"><svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="var(--muted)" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909"/></svg></div>`;
+
+      tr.innerHTML = `
+        <div>${imgHtml}</div>
+        <div class="list-clase">${row.clase.toUpperCase()}</div>
+        <div class="list-conf ${confClass(conf)}">${conf.toFixed(1)}%</div>
+        <div class="list-id">#${row.id}</div>
+        <div class="list-time">${fmtTime(row.created_at)}</div>
+        <div class="list-link">${row.imagen_url ? '<a href="'+row.imagen_url+'" target="_blank" onclick="event.stopPropagation()">↗</a>' : '—'}</div>`;
+      body.appendChild(tr);
+    });
+  }
+
+  // ── View toggle ───────────────────────────────────────────────────
+  function setView(v) {
+    currentView = v;
+    document.getElementById('btn-grid').classList.toggle('active', v === 'grid');
+    document.getElementById('btn-list').classList.toggle('active', v === 'list');
+    document.getElementById('detections-grid').style.display = v === 'grid' ? 'grid' : 'none';
+    document.getElementById('detections-list').style.display = v === 'list' ? 'block' : 'none';
+    render();
+  }
+
+  // ── Modal ─────────────────────────────────────────────────────────
+  function openModal(row) {
+    const conf = parseFloat(row.confianza);
+    document.getElementById('modal-img').src = row.imagen_url || '';
+    document.getElementById('modal-img').style.display = row.imagen_url ? 'block' : 'none';
+    document.getElementById('modal-clase').textContent = row.clase.toUpperCase();
+    document.getElementById('modal-conf').textContent  = conf.toFixed(2) + '%';
+    document.getElementById('modal-conf').className    = 'modal-field-value ' + confClass(conf);
+    document.getElementById('modal-bar').style.width   = conf + '%';
+    document.getElementById('modal-bar').style.background = confColor(conf);
+    document.getElementById('modal-id').textContent    = '#' + row.id;
+    document.getElementById('modal-time').textContent  = fmtTime(row.created_at);
+    document.getElementById('modal-url').innerHTML     = row.imagen_url
+      ? 'URL: <a href="' + row.imagen_url + '" target="_blank">' + row.imagen_url.substring(0,60) + '...</a>'
+      : '';
+    document.getElementById('modal').classList.add('open');
+  }
+
+  function closeModal(e) {
+    if (e.target === document.getElementById('modal')) closeModalDirect();
+  }
+
+  function closeModalDirect() {
+    document.getElementById('modal').classList.remove('open');
+  }
+
+  // Cerrar con ESC
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeModalDirect();
+  });
+
+  // ── Auto-refresh cada 30s ─────────────────────────────────────────
+  setInterval(loadAll, 30000);
+
+  // ── Init ──────────────────────────────────────────────────────────
+  loadAll();
+</script>
+</body>
+</html>
