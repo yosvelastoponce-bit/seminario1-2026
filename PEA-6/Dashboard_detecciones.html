@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>MotoWatch · Sistema de Vigilancia</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Exo+2:wght@300;400;600;800&display=swap" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<!-- JsBarcode para códigos de barras -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jsbarcode/3.11.6/JsBarcode.all.min.js"></script>
+
+<style>
+:root {
+  --bg:#080c10;--bg2:#0d1520;--bg3:#111d2c;--border:#1e3a52;
+  --accent:#00d4ff;--accent2:#ff4444;--accent3:#ffaa00;--green:#00ff88;
+  --placa:#f0e040;--text:#cde8ff;--muted:#4a7090;
+  --mono:'Share Tech Mono',monospace;--main:'Exo 2',sans-serif;
+  --glow:0 0 20px rgba(0,212,255,.25);--glow-red:0 0 20px rgba(255,68,68,.35);
+  --glow-placa:0 0 14px rgba(240,224,64,.45);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--main);min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.08) 2px,rgba(0,0,0,.08) 4px);pointer-events:none;z-index:1000}
+
+/* ── CONFIG ── */
+#config-overlay{position:fixed;inset:0;background:rgba(8,12,16,.97);z-index:500;display:flex;align-items:center;justify-content:center}
+#config-overlay.hidden{display:none}
+.config-box{border:1px solid var(--accent);background:var(--bg2);padding:2.5rem 3rem;width:min(520px,92vw);box-shadow:var(--glow),inset 0 0 60px rgba(0,212,255,.04);position:relative}
+.config-box::before{content:'';position:absolute;top:-1px;left:10%;right:10%;height:2px;background:linear-gradient(90deg,transparent,var(--accent),transparent)}
+.config-box h2{font-family:var(--mono);color:var(--accent);font-size:1.1rem;letter-spacing:.2em;margin-bottom:.4rem}
+.config-box p{color:var(--muted);font-size:.82rem;margin-bottom:1.5rem}
+.field-group{margin-bottom:1.1rem}
+.field-group label{display:block;font-family:var(--mono);font-size:.72rem;letter-spacing:.15em;color:var(--accent);margin-bottom:.35rem}
+.field-group input{width:100%;background:var(--bg3);border:1px solid var(--border);color:var(--text);font-family:var(--mono);font-size:.82rem;padding:.7rem 1rem;outline:none;transition:border-color .2s}
+.field-group input:focus{border-color:var(--accent);box-shadow:var(--glow)}
+.cfg-hint{font-family:var(--mono);font-size:.65rem;color:var(--muted);margin-top:.3rem}
+.cfg-hint span{color:var(--green)}
+.btn-connect{width:100%;margin-top:.5rem;padding:.9rem;background:var(--accent);color:#000;font-family:var(--mono);font-size:.9rem;font-weight:700;letter-spacing:.15em;border:none;cursor:pointer;transition:opacity .2s,box-shadow .2s}
+.btn-connect:hover{opacity:.85;box-shadow:var(--glow)}
+
+/* ── HEADER ── */
+header{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.8rem;border-bottom:1px solid var(--border);background:var(--bg2);position:sticky;top:0;z-index:100;flex-wrap:wrap;gap:.5rem}
+.logo{display:flex;align-items:center;gap:1rem}
+.logo-icon{width:34px;height:34px;border:2px solid var(--accent);display:grid;place-items:center;font-size:1rem;animation:pulse-border 2.5s ease-in-out infinite}
+@keyframes pulse-border{0%,100%{box-shadow:0 0 8px rgba(0,212,255,.3)}50%{box-shadow:0 0 22px rgba(0,212,255,.7)}}
+.logo-text h1{font-size:1rem;font-weight:800;letter-spacing:.1em;color:var(--accent)}
+.logo-text span{font-family:var(--mono);font-size:.6rem;color:var(--muted);letter-spacing:.18em}
+.header-right{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+.status-dot{display:flex;align-items:center;gap:.5rem;font-family:var(--mono);font-size:.7rem;letter-spacing:.1em;color:var(--muted)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.dot.live{background:var(--green);box-shadow:0 0 10px var(--green);animation:blink 1.2s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.btn-hdr{font-family:var(--mono);font-size:.68rem;letter-spacing:.08em;background:transparent;border:1px solid var(--border);padding:.4rem .8rem;cursor:pointer;transition:all .2s;white-space:nowrap}
+.btn-hdr.cyan{color:var(--accent)} .btn-hdr.cyan:hover{background:var(--bg3);border-color:var(--accent)}
+.btn-hdr.gray{color:var(--muted)}  .btn-hdr.gray:hover{color:var(--text);border-color:var(--muted)}
+.btn-hdr.pdf-placa{color:var(--placa);border-color:rgba(240,224,64,.4)} .btn-hdr.pdf-placa:hover{background:rgba(240,224,64,.08);border-color:var(--placa)}
+.btn-hdr.papeleta{color:#a8f0a8;border-color:rgba(168,240,168,.35)} .btn-hdr.papeleta:hover{background:rgba(168,240,168,.07);border-color:#a8f0a8}
+.btn-hdr.dl-all{color:var(--accent3);border-color:rgba(255,170,0,.35)} .btn-hdr.dl-all:hover{background:rgba(255,170,0,.07);border-color:var(--accent3)}
+
+/* ── STATS ── */
+.stats-bar{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:var(--border);border-bottom:1px solid var(--border)}
+.stat-card{background:var(--bg2);padding:1rem 1.4rem;position:relative;overflow:hidden}
+.stat-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--accent),transparent);opacity:.5}
+.stat-card.alert::after{background:linear-gradient(90deg,transparent,var(--accent2),transparent)}
+.stat-card.placa-stat::after{background:linear-gradient(90deg,transparent,var(--placa),transparent)}
+.stat-label{font-family:var(--mono);font-size:.6rem;letter-spacing:.14em;color:var(--muted);margin-bottom:.4rem}
+.stat-value{font-size:1.7rem;font-weight:800;color:var(--accent);line-height:1;font-variant-numeric:tabular-nums}
+.stat-card.alert .stat-value{color:var(--accent2)}
+.stat-card.warn  .stat-value{color:var(--accent3)}
+.stat-card.ok    .stat-value{color:var(--green)}
+.stat-card.placa-stat .stat-value{color:var(--placa);font-size:1.2rem}
+
+/* ── LAYOUT ── */
+.main-grid{display:grid;grid-template-columns:1fr 400px;gap:0;min-height:calc(100vh - 140px)}
+.feed-col{border-right:1px solid var(--border);padding:1.4rem;overflow-y:auto;max-height:calc(100vh - 140px)}
+.detail-col{background:var(--bg2);padding:1.4rem;overflow-y:auto;max-height:calc(100vh - 140px)}
+.section-title{font-family:var(--mono);font-size:.68rem;letter-spacing:.22em;color:var(--muted);margin-bottom:1.1rem;display:flex;align-items:center;gap:.7rem}
+.section-title::after{content:'';flex:1;height:1px;background:var(--border)}
+
+.filter-bar{display:flex;gap:.4rem;margin-bottom:1.3rem;flex-wrap:wrap}
+.filter-btn{font-family:var(--mono);font-size:.66rem;letter-spacing:.1em;padding:.3rem .75rem;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;transition:all .2s}
+.filter-btn.active,.filter-btn:hover{border-color:var(--accent);color:var(--accent);background:rgba(0,212,255,.06)}
+.filter-btn.placa-filter.active,.filter-btn.placa-filter:hover{border-color:var(--placa);color:var(--placa);background:rgba(240,224,64,.06)}
+
+#detecciones-list{display:flex;flex-direction:column;gap:.8rem}
+
+/* ── CARD ── */
+.card{background:var(--bg2);border:1px solid var(--border);display:grid;grid-template-columns:130px 1fr;overflow:hidden;transition:border-color .2s,box-shadow .2s;animation:slide-in .35s ease forwards;opacity:0;transform:translateY(10px);position:relative}
+@keyframes slide-in{to{opacity:1;transform:translateY(0)}}
+.card:hover{border-color:var(--accent);box-shadow:var(--glow)}
+.card.new-event{border-color:var(--accent2);box-shadow:var(--glow-red)}
+.card.new-event::before{content:'NUEVO';position:absolute;top:6px;right:6px;font-family:var(--mono);font-size:.58rem;letter-spacing:.12em;color:var(--accent2);background:rgba(255,68,68,.15);padding:2px 5px;border:1px solid var(--accent2)}
+.card.has-placa{border-left:3px solid var(--placa)}
+.card-thumb{width:130px;height:110px;background:#000;overflow:hidden;display:flex;align-items:center;justify-content:center;flex-shrink:0;position:relative}
+.card-thumb img{width:100%;height:100%;object-fit:cover;filter:saturate(.7) contrast(1.1)}
+.card-thumb .no-img{font-family:var(--mono);font-size:.58rem;color:var(--muted);text-align:center;padding:.5rem}
+.card-thumb .dl-btn{position:absolute;bottom:4px;right:4px;background:rgba(0,0,0,.7);border:1px solid var(--border);color:var(--accent);font-family:var(--mono);font-size:.55rem;padding:2px 5px;cursor:pointer;opacity:0;transition:opacity .2s}
+.card:hover .dl-btn{opacity:1}
+.card-body{padding:.7rem .9rem;display:flex;flex-direction:column;justify-content:space-between;gap:.28rem}
+.card-header{display:flex;align-items:center;justify-content:space-between}
+.alert-badge{font-family:var(--mono);font-size:.6rem;letter-spacing:.1em;padding:.18rem .5rem;background:rgba(255,68,68,.15);border:1px solid var(--accent2);color:var(--accent2)}
+.card-time{font-family:var(--mono);font-size:.6rem;color:var(--muted)}
+.placa-badge{display:inline-flex;align-items:center;gap:.35rem;font-family:var(--mono);font-size:.82rem;font-weight:700;letter-spacing:.18em;color:#111100;background:var(--placa);padding:.2rem .65rem;border-radius:2px;box-shadow:var(--glow-placa);width:fit-content}
+.placa-null{font-family:var(--mono);font-size:.63rem;color:var(--muted);letter-spacing:.1em}
+.card-confs{display:flex;gap:.7rem;flex-wrap:wrap}
+.conf-item{display:flex;flex-direction:column;gap:2px}
+.conf-label{font-family:var(--mono);font-size:.54rem;letter-spacing:.08em;color:var(--muted)}
+.conf-bar-wrap{display:flex;align-items:center;gap:.35rem}
+.conf-bar{width:50px;height:4px;background:var(--bg3);position:relative;border-radius:2px;overflow:hidden}
+.conf-fill{position:absolute;left:0;top:0;height:100%;background:var(--accent);border-radius:2px}
+.conf-fill.red{background:var(--accent2)}
+.conf-num{font-family:var(--mono);font-size:.58rem;color:var(--text)}
+.card-footer{display:flex;align-items:center;justify-content:space-between;gap:.4rem}
+.personas-count{font-size:.95rem;font-weight:800;color:var(--accent2)}
+.card-id{font-family:var(--mono);font-size:.56rem;color:var(--muted)}
+.card-actions{display:flex;gap:.35rem}
+.btn-card-dl{font-family:var(--mono);font-size:.58rem;padding:.2rem .5rem;border:1px solid var(--border);background:transparent;color:var(--accent3);cursor:pointer;transition:all .2s;white-space:nowrap}
+.btn-card-dl:hover{border-color:var(--accent3);background:rgba(255,170,0,.08)}
+
+/* ── DETAIL ── */
+#detail-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:1rem;color:var(--muted)}
+#detail-empty .big-icon{font-size:3rem;opacity:.3}
+#detail-empty p{font-family:var(--mono);font-size:.72rem;letter-spacing:.15em;text-align:center}
+#detail-content{display:none}
+.detail-img-wrap{width:100%;aspect-ratio:4/3;background:#000;overflow:hidden;border:1px solid var(--border);margin-bottom:1.1rem;display:flex;align-items:center;justify-content:center}
+.detail-img-wrap img{width:100%;height:100%;object-fit:contain;filter:saturate(.8)}
+.placa-display{background:var(--placa);color:#111100;font-family:var(--mono);font-size:1.6rem;font-weight:700;letter-spacing:.3em;text-align:center;padding:.8rem 1rem .7rem;margin-bottom:1.1rem;box-shadow:var(--glow-placa);border-radius:3px}
+.placa-display::before{content:'🏍  PLACA DETECTADA POR OCR';display:block;font-size:.56rem;letter-spacing:.18em;color:rgba(0,0,0,.5);margin-bottom:.35rem;font-weight:400}
+.placa-display-null{background:var(--bg3);border:1px dashed var(--border);color:var(--muted);font-family:var(--mono);font-size:.76rem;letter-spacing:.14em;text-align:center;padding:.7rem 1rem;margin-bottom:1.1rem}
+.detail-section{margin-bottom:1.3rem}
+.detail-section h3{font-family:var(--mono);font-size:.63rem;letter-spacing:.2em;color:var(--muted);margin-bottom:.7rem;padding-bottom:.35rem;border-bottom:1px solid var(--border)}
+.detail-row{display:flex;justify-content:space-between;padding:.35rem 0;border-bottom:1px solid rgba(30,58,82,.5)}
+.detail-row:last-child{border-bottom:none}
+.detail-key{color:var(--muted);font-family:var(--mono);font-size:.7rem}
+.detail-val{color:var(--text);font-family:var(--mono);font-size:.7rem;text-align:right}
+.detail-val.highlight{color:var(--accent)}
+.detail-val.danger{color:var(--accent2)}
+.detail-val.placa-val{color:var(--placa);font-weight:700;letter-spacing:.12em}
+.bbox-grid{display:grid;grid-template-columns:1fr 1fr;gap:.4rem;margin-top:.4rem}
+.bbox-card{background:var(--bg3);border:1px solid var(--border);padding:.5rem .7rem;font-family:var(--mono);font-size:.62rem;color:var(--muted)}
+.bbox-card strong{display:block;color:var(--accent);font-size:.65rem;margin-bottom:.25rem}
+.detail-actions{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1rem}
+.btn-detail-action{font-family:var(--mono);font-size:.68rem;padding:.45rem .9rem;border:1px solid var(--border);background:transparent;cursor:pointer;transition:all .2s;flex:1;text-align:center}
+.btn-detail-action.dl{color:var(--accent3);border-color:rgba(255,170,0,.4)} .btn-detail-action.dl:hover{background:rgba(255,170,0,.08);border-color:var(--accent3)}
+.btn-detail-action.pap{color:#a8f0a8;border-color:rgba(168,240,168,.35)} .btn-detail-action.pap:hover{background:rgba(168,240,168,.07);border-color:#a8f0a8}
+
+/* ── LOADING ── */
+.loading-msg{text-align:center;padding:3rem 0;font-family:var(--mono);font-size:.8rem;color:var(--muted);letter-spacing:.15em}
+.spinner{display:inline-block;width:20px;height:20px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;margin-bottom:.8rem}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── TOAST ── */
+#toast-container{position:fixed;bottom:1.5rem;right:1.5rem;z-index:600;display:flex;flex-direction:column;gap:.5rem}
+.toast{background:var(--bg3);border:1px solid var(--accent2);color:var(--text);font-family:var(--mono);font-size:.7rem;letter-spacing:.08em;padding:.75rem 1.1rem;box-shadow:var(--glow-red);animation:toast-in .3s ease;max-width:320px}
+.toast.placa-toast{border-color:var(--placa);box-shadow:var(--glow-placa)}
+.toast.ok-toast{border-color:var(--green);box-shadow:0 0 14px rgba(0,255,136,.2)}
+@keyframes toast-in{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:translateX(0)}}
+
+/* ── MODALES base ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(8,12,16,.93);z-index:410;display:none;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal-box-inner{background:var(--bg2);width:min(620px,96vw);max-height:92vh;overflow-y:auto;position:relative}
+.modal-box-inner.pdf-box{border:1px solid var(--placa);box-shadow:var(--glow-placa)}
+.modal-box-inner.pdf-box::before{content:'';position:absolute;top:-1px;left:8%;right:8%;height:2px;background:linear-gradient(90deg,transparent,var(--placa),transparent)}
+.modal-box-inner.pap-box{border:1px solid #a8f0a8;box-shadow:0 0 20px rgba(168,240,168,.15)}
+.modal-box-inner.pap-box::before{content:'';position:absolute;top:-1px;left:8%;right:8%;height:2px;background:linear-gradient(90deg,transparent,#a8f0a8,transparent)}
+.modal-hdr{padding:1.2rem 1.7rem .9rem;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border)}
+.modal-hdr h2{font-family:var(--mono);font-size:.9rem;letter-spacing:.16em}
+.modal-hdr h2.pdf-title{color:var(--placa)}
+.modal-hdr h2.pap-title{color:#a8f0a8}
+.modal-close-btn{background:transparent;border:none;color:var(--muted);font-size:1.3rem;cursor:pointer;padding:.2rem .5rem;transition:color .2s}
+.modal-close-btn:hover{color:var(--text)}
+.modal-bdy{padding:1.2rem 1.7rem}
+
+/* ── Elementos de modal compartidos ── */
+.opt-group{margin-bottom:1.3rem}
+.opt-group>label,.pap-stitle{display:block;font-family:var(--mono);font-size:.65rem;letter-spacing:.18em;color:var(--accent);margin-bottom:.65rem}
+.pap-stitle{display:flex;align-items:center;gap:.5rem}
+.pap-stitle::after{content:'';flex:1;height:1px;background:var(--border)}
+.radio-row,.chk-row{display:flex;flex-direction:column;gap:.45rem}
+.radio-item,.chk-item{display:flex;align-items:center;gap:.65rem;cursor:pointer}
+.radio-item input,.chk-item input{accent-color:var(--placa);width:13px;height:13px}
+.radio-item span,.chk-item span{font-family:var(--mono);font-size:.73rem;color:var(--text)}
+.cols-row{display:flex;gap:.5rem}
+.col-opt{font-family:var(--mono);font-size:.7rem;padding:.3rem .8rem;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;transition:all .2s}
+.col-opt.active{border-color:var(--placa);color:var(--placa);background:rgba(240,224,64,.07)}
+.preview-count,.pap-preview{background:var(--bg3);border:1px solid var(--border);padding:.65rem .95rem;font-family:var(--mono);font-size:.7rem;color:var(--muted);margin-bottom:1.2rem;display:flex;justify-content:space-between;align-items:center}
+.preview-count strong,.pap-preview strong{color:var(--placa);font-size:1rem}
+.btn-generar,.btn-pap-gen{width:100%;padding:.88rem;font-family:var(--mono);font-size:.88rem;font-weight:700;letter-spacing:.15em;border:none;cursor:pointer;transition:opacity .2s}
+.btn-generar{background:var(--placa);color:#111100} .btn-generar:hover{opacity:.85}
+.btn-pap-gen{background:#a8f0a8;color:#061006}     .btn-pap-gen:hover{opacity:.85}
+.btn-generar:disabled,.btn-pap-gen:disabled{opacity:.35;cursor:not-allowed}
+.pap-grid{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+.pap-field{display:flex;flex-direction:column;gap:.28rem}
+.pap-field.full{grid-column:1/-1}
+.pap-field label{font-family:var(--mono);font-size:.62rem;letter-spacing:.1em;color:var(--muted)}
+.pap-field input,.pap-field select,.pap-field textarea{background:var(--bg3);border:1px solid var(--border);color:var(--text);font-family:var(--mono);font-size:.76rem;padding:.48rem .72rem;outline:none;transition:border-color .2s;width:100%}
+.pap-field input:focus,.pap-field select:focus,.pap-field textarea:focus{border-color:#a8f0a8}
+.pap-field textarea{resize:vertical;min-height:52px}
+.pap-field select option{background:#0d1520}
+.inf-list{display:flex;flex-direction:column;gap:.28rem;max-height:135px;overflow-y:auto;padding-right:4px}
+.inf-item{display:flex;align-items:flex-start;gap:.55rem;padding:.32rem .45rem;border:1px solid transparent;cursor:pointer;transition:all .2s}
+.inf-item:hover{border-color:var(--border);background:var(--bg3)}
+.inf-item input{accent-color:#a8f0a8;flex-shrink:0;margin-top:2px}
+.inf-item .inf-txt{font-family:var(--mono);font-size:.65rem;color:var(--text);line-height:1.4}
+.inf-item .inf-code{color:#a8f0a8;font-weight:700;margin-right:.3rem}
+.pap-chk-row{display:flex;flex-wrap:wrap;gap:.45rem}
+.pap-chk{display:flex;align-items:center;gap:.4rem;cursor:pointer;padding:.25rem .6rem;border:1px solid var(--border);transition:all .2s}
+.pap-chk:hover{border-color:#a8f0a8}
+.pap-chk input{accent-color:#a8f0a8;width:12px;height:12px}
+.pap-chk span{font-family:var(--mono);font-size:.66rem;color:var(--text)}
+.pap-section{margin-bottom:1.2rem}
+
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--border)}::-webkit-scrollbar-thumb:hover{background:var(--accent)}
+
+@media(max-width:960px){.main-grid{grid-template-columns:1fr}.detail-col{display:none}.stats-bar{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:520px){.stats-bar{grid-template-columns:1fr 1fr}.card{grid-template-columns:100px 1fr}.card-thumb{width:100px;height:90px}}
+</style>
+</head>
+<body>
+
+<!-- ══════════════ CONFIG OVERLAY ══════════════ -->
+<div id="config-overlay">
+  <div class="config-box">
+    <h2>// MOTOWATCH · CONFIG</h2>
+    <p>Las credenciales están preconfiguradas. Puedes conectar directamente o cambiarlas.</p>
+    <div class="field-group">
+      <label>SUPABASE PROJECT URL</label>
+      <input id="cfg-url" type="text" value="https://vvsbwpjxwdpzuepwccug.supabase.co" spellcheck="false"/>
+      <div class="cfg-hint">Preconfigurado: <span>vvsbwpjxwdpzuepwccug.supabase.co</span></div>
+    </div>
+    <div class="field-group">
+      <label>ANON PUBLIC KEY</label>
+      <input id="cfg-key" type="password" value="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZ2c2J3cGp4d2RwenVlcHdjY3VnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI3NDQ0MTksImV4cCI6MjA4ODMyMDQxOX0.Jp5Eig_KtEkl5U-pFJMbTp1Eo55d-45OZi6j0Wr_GCI" spellcheck="false"/>
+      <div class="cfg-hint">Preconfigurada: <span>anon key activa</span></div>
+    </div>
+    <button class="btn-connect" onclick="conectar()">► CONECTAR</button>
+    <div id="cfg-error" style="margin-top:.8rem;font-family:var(--mono);font-size:.7rem;color:var(--accent2);display:none;"></div>
+  </div>
+</div>
+
+<!-- ══════════════ MODAL PDF PLACAS ══════════════ -->
+<div id="modal-pdf" class="modal-overlay">
+  <div class="modal-box-inner pdf-box">
+    <div class="modal-hdr">
+      <h2 class="pdf-title">🪪 EXPORTAR PLACAS A PDF</h2>
+      <button class="modal-close-btn" onclick="cerrarModal('modal-pdf')">✕</button>
+    </div>
+    <div class="modal-bdy">
+      <div class="opt-group">
+        <label>RANGO DE DETECCIONES</label>
+        <div class="radio-row">
+          <label class="radio-item"><input type="radio" name="rango" value="todas" checked onchange="actualizarPreview()"><span>Todas las detecciones con placa</span></label>
+          <label class="radio-item"><input type="radio" name="rango" value="hoy" onchange="actualizarPreview()"><span>Solo hoy</span></label>
+          <label class="radio-item"><input type="radio" name="rango" value="24h" onchange="actualizarPreview()"><span>Últimas 24 horas</span></label>
+          <label class="radio-item"><input type="radio" name="rango" value="filtro" onchange="actualizarPreview()"><span>Filtro activo del dashboard</span></label>
+        </div>
+      </div>
+      <div class="opt-group">
+        <label>PLACAS POR FILA</label>
+        <div class="cols-row" id="cols-opts">
+          <button class="col-opt" onclick="setCols(1)">1</button>
+          <button class="col-opt active" onclick="setCols(2)">2</button>
+          <button class="col-opt" onclick="setCols(3)">3</button>
+          <button class="col-opt" onclick="setCols(4)">4</button>
+        </div>
+      </div>
+      <div class="opt-group">
+        <label>INCLUIR EN EL REPORTE</label>
+        <div class="chk-row">
+          <label class="chk-item"><input type="checkbox" id="chk-img" checked><span>Imagen de la detección</span></label>
+          <label class="chk-item"><input type="checkbox" id="chk-fecha" checked><span>Fecha y hora</span></label>
+          <label class="chk-item"><input type="checkbox" id="chk-conf" checked><span>Confianza de la detección</span></label>
+          <label class="chk-item"><input type="checkbox" id="chk-tabla"><span>Tabla resumen al final</span></label>
+        </div>
+      </div>
+      <div class="preview-count"><span>Placas que se exportarán:</span><strong id="preview-n">0</strong></div>
+      <button class="btn-generar" id="btn-generar" onclick="generarPDF()">⬇ GENERAR Y DESCARGAR PDF</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ MODAL PAPELETAS ══════════════ -->
+<div id="modal-papeleta" class="modal-overlay">
+  <div class="modal-box-inner pap-box">
+    <div class="modal-hdr">
+      <h2 class="pap-title">📋 GENERAR PAPELETAS DE INFRACCIÓN</h2>
+      <button class="modal-close-btn" onclick="cerrarModal('modal-papeleta')">✕</button>
+    </div>
+    <div class="modal-bdy">
+      <div class="pap-section">
+        <div class="pap-stitle">DETECCIONES A PROCESAR</div>
+        <div class="pap-grid">
+          <div class="pap-field full">
+            <label>RANGO</label>
+            <select id="pap-rango" onchange="actualizarPreviewPap()">
+              <option value="todas">Todas (con o sin placa)</option>
+              <option value="con-placa">Solo con placa detectada</option>
+              <option value="hoy">Solo hoy</option>
+              <option value="24h">Últimas 24 horas</option>
+              <option value="filtro">Filtro activo del dashboard</option>
+              <option value="una">Una papeleta en blanco</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="pap-section">
+        <div class="pap-stitle">DATOS DE LA AUTORIDAD EMISORA</div>
+        <div class="pap-grid">
+          <div class="pap-field"><label>INSTITUCIÓN</label><input id="pap-inst" type="text" value="PNP - DIVISIÓN DE TRÁNSITO"/></div>
+          <div class="pap-field"><label>UNIDAD / DEPENDENCIA</label><input id="pap-unidad" type="text" value="COMISARÍA SECTORIAL"/></div>
+          <div class="pap-field"><label>NOMBRE DEL EFECTIVO</label><input id="pap-efectivo" type="text" placeholder="Nombre del agente (opcional)"/></div>
+          <div class="pap-field"><label>N° DE PAPELETA (base)</label><input id="pap-numero" type="text" value="2025-"/></div>
+          <div class="pap-field"><label>LUGAR / AVENIDA</label><input id="pap-lugar" type="text" placeholder="Av. / Jr. / Carretera"/></div>
+          <div class="pap-field"><label>DISTRITO / CIUDAD</label><input id="pap-distrito" type="text" value="Huánuco"/></div>
+        </div>
+      </div>
+      <div class="pap-section">
+        <div class="pap-stitle">INFRACCIONES APLICABLES</div>
+        <div class="inf-list" id="inf-list">
+          <label class="inf-item"><input type="checkbox" value="M.1" checked><span class="inf-txt"><span class="inf-code">M.1</span>Conducir motocicleta transportando más de un pasajero</span></label>
+          <label class="inf-item"><input type="checkbox" value="M.2"><span class="inf-txt"><span class="inf-code">M.2</span>Pasajero sin usar casco de seguridad homologado</span></label>
+          <label class="inf-item"><input type="checkbox" value="M.3"><span class="inf-txt"><span class="inf-code">M.3</span>Conductor sin usar casco de seguridad homologado</span></label>
+          <label class="inf-item"><input type="checkbox" value="G.1"><span class="inf-txt"><span class="inf-code">G.1</span>No portar licencia de conducir vigente</span></label>
+          <label class="inf-item"><input type="checkbox" value="G.2"><span class="inf-txt"><span class="inf-code">G.2</span>No portar SOAT vigente</span></label>
+          <label class="inf-item"><input type="checkbox" value="G.3"><span class="inf-txt"><span class="inf-code">G.3</span>Vehículo sin revisión técnica vigente</span></label>
+          <label class="inf-item"><input type="checkbox" value="G.4"><span class="inf-txt"><span class="inf-code">G.4</span>Placa de rodaje en mal estado o no visible</span></label>
+          <label class="inf-item"><input type="checkbox" value="T.1"><span class="inf-txt"><span class="inf-code">T.1</span>Circular por zona o carril prohibido</span></label>
+        </div>
+      </div>
+      <div class="pap-section">
+        <div class="pap-stitle">OBSERVACIONES ADICIONALES</div>
+        <div class="pap-field full">
+          <label>TEXTO LIBRE</label>
+          <textarea id="pap-obs">Detección automática mediante sistema de videovigilancia con IA. Imagen de evidencia adjunta.</textarea>
+        </div>
+      </div>
+      <div class="pap-section">
+        <div class="pap-stitle">INCLUIR EN LA PAPELETA</div>
+        <div class="pap-chk-row">
+          <label class="pap-chk"><input type="checkbox" id="pc-img" checked><span>Foto evidencia</span></label>
+          <label class="pap-chk"><input type="checkbox" id="pc-qr" checked><span>Espacio firma</span></label>
+          <label class="pap-chk"><input type="checkbox" id="pc-conf" checked><span>Datos IA</span></label>
+          <label class="pap-chk"><input type="checkbox" id="pc-logo" checked><span>Logo / escudo</span></label>
+          <label class="pap-chk"><input type="checkbox" id="pc-barcode" checked><span>Código de barras</span></label>
+        </div>
+      </div>
+      <div class="pap-preview"><span>Papeletas a generar:</span><strong id="pap-preview-n">0</strong></div>
+      <button class="btn-pap-gen" id="btn-pap-gen" onclick="generarPapeletas()">📋 GENERAR PAPELETAS PDF</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ HEADER ══════════════ -->
+<header>
+  <div class="logo">
+    <div class="logo-icon">🏍</div>
+    <div class="logo-text">
+      <h1>MOTOWATCH</h1>
+      <span>SISTEMA DE VIGILANCIA · DETECCIONES EN TIEMPO REAL</span>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="status-dot">
+      <div class="dot" id="live-dot"></div>
+      <span id="live-label">DESCONECTADO</span>
+    </div>
+    <button class="btn-hdr cyan"      onclick="cargarDatos()">⟳ ACTUALIZAR</button>
+    <button class="btn-hdr dl-all"    onclick="descargarTodas()">⬇ DESCARGAR TODO</button>
+    <button class="btn-hdr pdf-placa" onclick="abrirModal('modal-pdf')">🪪 PDF PLACAS</button>
+    <button class="btn-hdr papeleta"  onclick="abrirModal('modal-papeleta')">📋 PAPELETAS</button>
+    <button class="btn-hdr gray"      onclick="document.getElementById('config-overlay').classList.remove('hidden')">⚙ CONFIG</button>
+  </div>
+</header>
+
+<!-- ══════════════ STATS BAR ══════════════ -->
+<div class="stats-bar">
+  <div class="stat-card alert"><div class="stat-label">// TOTAL ALERTAS</div><div class="stat-value" id="stat-total">—</div></div>
+  <div class="stat-card warn"> <div class="stat-label">// ÚLTIMAS 24H</div> <div class="stat-value" id="stat-24h">—</div></div>
+  <div class="stat-card ok">   <div class="stat-label">// ÚLTIMA HORA</div> <div class="stat-value" id="stat-1h">—</div></div>
+  <div class="stat-card placa-stat"><div class="stat-label">// CON PLACA LEÍDA</div><div class="stat-value" id="stat-placas">—</div></div>
+  <div class="stat-card">      <div class="stat-label">// CONF. PROMEDIO</div><div class="stat-value" id="stat-conf">—</div></div>
+</div>
+
+<!-- ══════════════ MAIN GRID ══════════════ -->
+<div class="main-grid">
+  <div class="feed-col">
+    <div class="section-title">// FEED DE DETECCIONES</div>
+    <div class="filter-bar">
+      <button class="filter-btn active" onclick="setFiltro(this,'all')">TODOS</button>
+      <button class="filter-btn"        onclick="setFiltro(this,'today')">HOY</button>
+      <button class="filter-btn"        onclick="setFiltro(this,'1h')">ÚLTIMA HORA</button>
+      <button class="filter-btn placa-filter" onclick="setFiltro(this,'con-placa')">🪪 CON PLACA</button>
+      <button class="filter-btn"        onclick="setFiltro(this,'sin-placa')">SIN PLACA</button>
+    </div>
+    <div id="detecciones-list"><div class="loading-msg"><div class="spinner"></div><br>ESPERANDO CONEXIÓN...</div></div>
+  </div>
+  <div class="detail-col">
+    <div class="section-title">// DETALLE DEL EVENTO</div>
+    <div id="detail-empty">
+      <div class="big-icon">🔍</div>
+      <p>SELECCIONA UNA<br>DETECCIÓN PARA<br>VER EL DETALLE</p>
+    </div>
+    <div id="detail-content"></div>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+<!-- canvas oculto para generar códigos de barras -->
+<canvas id="barcode-canvas" style="display:none"></canvas>
+
+<script>
+const { createClient } = supabase;
+const { jsPDF } = window.jspdf;
+
+// ══════════════════════════════════════
+//  CREDENCIALES PRECONFIGURADAS
+// ══════════════════════════════════════
+const SUPA_URL_DEFAULT = 'https://vvsbwpjxwdpzuepwccug.supabase.co';
+const SUPA_KEY_DEFAULT = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZ2c2J3cGp4d2RwenVlcHdjY3VnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI3NDQ0MTksImV4cCI6MjA4ODMyMDQxOX0.Jp5Eig_KtEkl5U-pFJMbTp1Eo55d-45OZi6j0Wr_GCI';
+
+let sbClient = null, allData = [], filtroActual = 'all', suscripcion = null;
+let pdfCols = 2;
+let detalleActualId = null;
+
+// ══════════════════════════════════════
+//  CONEXIÓN SUPABASE
+// ══════════════════════════════════════
+async function conectar() {
+  const url = document.getElementById('cfg-url').value.trim() || SUPA_URL_DEFAULT;
+  const key = document.getElementById('cfg-key').value.trim() || SUPA_KEY_DEFAULT;
+  const err = document.getElementById('cfg-error');
+  try {
+    sbClient = createClient(url, key);
+    const { error } = await sbClient.from('detecciones_moto').select('id').limit(1);
+    if (error) throw error;
+    document.getElementById('config-overlay').classList.add('hidden');
+    document.getElementById('live-dot').classList.add('live');
+    document.getElementById('live-label').textContent = 'EN VIVO';
+    await cargarDatos();
+    suscribirTiempoReal();
+  } catch(e) { err.textContent=`❌ Error: ${e.message}`; err.style.display='block'; }
+}
+
+// Auto-conectar al cargar la página con las credenciales preconfiguradas
+window.addEventListener('load', () => {
+  // Pre-llenar y auto-conectar
+  setTimeout(conectar, 300);
+});
+
+async function cargarDatos() {
+  if (!sbClient) return;
+  document.getElementById('detecciones-list').innerHTML = `<div class="loading-msg"><div class="spinner"></div><br>CARGANDO...</div>`;
+  const { data, error } = await sbClient.from('detecciones_moto').select('*').order('fecha_hora',{ascending:false}).limit(500);
+  if (error) { document.getElementById('detecciones-list').innerHTML=`<div class="loading-msg" style="color:var(--accent2)">❌ ${error.message}</div>`; return; }
+  allData = data || [];
+  actualizarStats();
+  renderFeed();
+}
+
+function suscribirTiempoReal() {
+  if (suscripcion) suscripcion.unsubscribe();
+  suscripcion = sbClient.channel('detecciones-realtime')
+    .on('postgres_changes',{event:'INSERT',schema:'public',table:'detecciones_moto'}, payload => {
+      allData.unshift(payload.new);
+      actualizarStats(); renderFeed(payload.new.id);
+      const p = payload.new.placa;
+      mostrarToast(p ? `🪪 Placa: ${p} — ${payload.new.num_personas} personas` : `🚨 ${payload.new.num_personas} personas en moto`, !!p);
+    }).subscribe();
+}
+
+// ══════════════════════════════════════
+//  STATS / FILTROS
+// ══════════════════════════════════════
+function actualizarStats() {
+  const ahora=new Date(), h24=new Date(ahora-86400000), h1=new Date(ahora-3600000);
+  document.getElementById('stat-total').textContent  = allData.length;
+  document.getElementById('stat-24h').textContent    = allData.filter(d=>new Date(d.fecha_hora)>=h24).length;
+  document.getElementById('stat-1h').textContent     = allData.filter(d=>new Date(d.fecha_hora)>=h1).length;
+  document.getElementById('stat-placas').textContent = allData.filter(d=>d.placa).length;
+  const avg = allData.length ? (allData.reduce((s,d)=>s+parseFloat(d.confianza_moto||0),0)/allData.length*100).toFixed(0)+'%' : '—';
+  document.getElementById('stat-conf').textContent   = avg;
+}
+
+function setFiltro(btn, f) {
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active'); filtroActual=f; renderFeed();
+}
+
+function filtrarDatos(override) {
+  const f=override||filtroActual, ahora=new Date();
+  let d=allData;
+  if      (f==='today')    {const h=new Date(ahora.getFullYear(),ahora.getMonth(),ahora.getDate());d=d.filter(x=>new Date(x.fecha_hora)>=h);}
+  else if (f==='1h')       {d=d.filter(x=>new Date(x.fecha_hora)>=new Date(ahora-3600000));}
+  else if (f==='con-placa'){d=d.filter(x=>x.placa);}
+  else if (f==='sin-placa'){d=d.filter(x=>!x.placa);}
+  return d;
+}
+
+// ══════════════════════════════════════
+//  RENDER FEED
+// ══════════════════════════════════════
+function renderFeed(newId=null) {
+  const datos=filtrarDatos(), list=document.getElementById('detecciones-list');
+  if (!datos.length){list.innerHTML=`<div class="loading-msg">SIN DETECCIONES EN ESTE PERÍODO</div>`;return;}
+  list.innerHTML=datos.map((d,i)=>cardHTML(d,d.id===newId,i)).join('');
+}
+
+function cardHTML(d, isNew, idx) {
+  const fecha=new Date(d.fecha_hora);
+  const fStr=fecha.toLocaleDateString('es-PE',{day:'2-digit',month:'short',year:'numeric'});
+  const hStr=fecha.toLocaleTimeString('es-PE',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  const img=d.imagen_base64?`<img src="data:image/jpeg;base64,${d.imagen_base64}" alt=""/>` :`<div class="no-img">SIN<br>IMAGEN</div>`;
+  const cM=(parseFloat(d.confianza_moto||0)*100).toFixed(0);
+  const c1=(parseFloat(d.confianza_p1||0)*100).toFixed(0);
+  const c2=(parseFloat(d.confianza_p2||0)*100).toFixed(0);
+  const plH=d.placa?`<div class="placa-badge">🪪 ${d.placa}</div>`:`<div class="placa-null">— placa no detectada</div>`;
+  return `
+  <div class="card ${isNew?'new-event':''} ${d.placa?'has-placa':''}" onclick="mostrarDetalle(${d.id})" style="animation-delay:${Math.min(idx*0.04,.3)}s;">
+    <div class="card-thumb">${img}<button class="dl-btn" onclick="event.stopPropagation();descargarDeteccion(${d.id})">⬇ JPG</button></div>
+    <div class="card-body">
+      <div class="card-header">
+        <span class="alert-badge">⚠ ${d.num_personas} PERSONAS</span>
+        <span class="card-time">${hStr}</span>
+      </div>
+      ${plH}
+      <div class="card-confs">
+        <div class="conf-item"><span class="conf-label">MOTO</span><div class="conf-bar-wrap"><div class="conf-bar"><div class="conf-fill" style="width:${cM}%"></div></div><span class="conf-num">${cM}%</span></div></div>
+        <div class="conf-item"><span class="conf-label">P1</span><div class="conf-bar-wrap"><div class="conf-bar"><div class="conf-fill red" style="width:${c1}%"></div></div><span class="conf-num">${c1}%</span></div></div>
+        <div class="conf-item"><span class="conf-label">P2</span><div class="conf-bar-wrap"><div class="conf-bar"><div class="conf-fill red" style="width:${c2}%"></div></div><span class="conf-num">${c2}%</span></div></div>
+      </div>
+      <div class="card-footer">
+        <span class="personas-count">${d.num_personas}×👤</span>
+        <span class="card-id">· ${fStr} · #${d.id}</span>
+        <div class="card-actions">
+          <button class="btn-card-dl" onclick="event.stopPropagation();descargarDeteccion(${d.id})">⬇ IMG</button>
+          <button class="btn-card-dl" onclick="event.stopPropagation();papeletaRapida(${d.id})" style="color:#a8f0a8">📋</button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ══════════════════════════════════════
+//  DETALLE
+// ══════════════════════════════════════
+function mostrarDetalle(id) {
+  const d=allData.find(x=>x.id===id); if(!d) return;
+  detalleActualId=id;
+  const fechaFull=new Date(d.fecha_hora).toLocaleString('es-PE',{dateStyle:'long',timeStyle:'medium'});
+  const img=d.imagen_base64?`<img src="data:image/jpeg;base64,${d.imagen_base64}" alt=""/>` :`<div style="color:var(--muted);font-family:var(--mono);font-size:.7rem;text-align:center;padding:2rem;">SIN IMAGEN DISPONIBLE</div>`;
+  const bb=b=>b?`x1:${b.x1} y1:${b.y1}<br>x2:${b.x2} y2:${b.y2}`:'—';
+  const plBlock=d.placa?`<div class="placa-display">${d.placa}</div>`:`<div class="placa-display-null">🔍 PLACA NO DETECTADA POR OCR</div>`;
+  document.getElementById('detail-empty').style.display='none';
+  document.getElementById('detail-content').style.display='block';
+  document.getElementById('detail-content').innerHTML=`
+    <div class="detail-img-wrap">${img}</div>
+    ${plBlock}
+    <div class="detail-section">
+      <h3>INFORMACIÓN GENERAL</h3>
+      <div class="detail-row"><span class="detail-key">ID EVENTO</span><span class="detail-val highlight">#${d.id}</span></div>
+      <div class="detail-row"><span class="detail-key">FECHA / HORA</span><span class="detail-val">${fechaFull}</span></div>
+      <div class="detail-row"><span class="detail-key">PERSONAS</span><span class="detail-val danger">${d.num_personas}</span></div>
+      <div class="detail-row"><span class="detail-key">PLACA OCR</span><span class="detail-val ${d.placa?'placa-val':''}">${d.placa||'— no detectada'}</span></div>
+    </div>
+    <div class="detail-section">
+      <h3>CONFIANZAS</h3>
+      <div class="detail-row"><span class="detail-key">MOTOCICLETA</span><span class="detail-val highlight">${(parseFloat(d.confianza_moto||0)*100).toFixed(1)}%</span></div>
+      <div class="detail-row"><span class="detail-key">PERSONA 1</span><span class="detail-val">${(parseFloat(d.confianza_p1||0)*100).toFixed(1)}%</span></div>
+      <div class="detail-row"><span class="detail-key">PERSONA 2</span><span class="detail-val">${(parseFloat(d.confianza_p2||0)*100).toFixed(1)}%</span></div>
+    </div>
+    <div class="detail-section">
+      <h3>BOUNDING BOXES</h3>
+      <div class="bbox-grid">
+        <div class="bbox-card"><strong>🏍 MOTO</strong>${bb(d.bbox_moto)}</div>
+        <div class="bbox-card"><strong>👤 PERSONA 1</strong>${bb(d.bbox_persona1)}</div>
+        <div class="bbox-card"><strong>👤 PERSONA 2</strong>${bb(d.bbox_persona2)}</div>
+      </div>
+    </div>
+    <div class="detail-actions">
+      <button class="btn-detail-action dl" onclick="descargarDeteccion(${d.id})">⬇ DESCARGAR IMAGEN</button>
+      <button class="btn-detail-action pap" onclick="papeletaRapida(${d.id})">📋 IMPRIMIR PAPELETA</button>
+    </div>`;
+}
+
+// ══════════════════════════════════════
+//  DESCARGA DE IMÁGENES
+// ══════════════════════════════════════
+function descargarDeteccion(id) {
+  const d=allData.find(x=>x.id===id);
+  if (!d || !d.imagen_base64){mostrarToast('⚠ Esta detección no tiene imagen guardada.');return;}
+  const fecha=new Date(d.fecha_hora).toISOString().slice(0,19).replace(/[T:]/g,'-');
+  const placa=d.placa||'sin-placa';
+  const a=document.createElement('a');
+  a.href=`data:image/jpeg;base64,${d.imagen_base64}`;
+  a.download=`motowatch_${placa}_${fecha}.jpg`;
+  a.click();
+  mostrarToast(`✅ Imagen #${id} descargada`,false,'ok-toast');
+}
+
+async function descargarTodas() {
+  const datos=filtrarDatos();
+  if (!datos.length){mostrarToast('⚠ No hay detecciones en el filtro actual.');return;}
+  const conImg=datos.filter(d=>d.imagen_base64);
+  if (!conImg.length){mostrarToast('⚠ Ninguna detección tiene imagen guardada.');return;}
+  mostrarToast(`⏳ Descargando ${conImg.length} imagen(es)...`);
+  for (const d of conImg) {
+    const fecha=new Date(d.fecha_hora).toISOString().slice(0,19).replace(/[T:]/g,'-');
+    const placa=d.placa||'sin-placa';
+    const a=document.createElement('a');
+    a.href=`data:image/jpeg;base64,${d.imagen_base64}`;
+    a.download=`motowatch_${placa}_ID${d.id}_${fecha}.jpg`;
+    a.click();
+    await new Promise(r=>setTimeout(r,300)); // pequeña pausa entre descargas
+  }
+  mostrarToast(`✅ ${conImg.length} imágenes descargadas`,false,'ok-toast');
+}
+
+// ══════════════════════════════════════
+//  CÓDIGO DE BARRAS
+// ══════════════════════════════════════
+function generarCodigoBarras(texto) {
+  const canvas=document.getElementById('barcode-canvas');
+  try {
+    JsBarcode(canvas, texto, {
+      format:'CODE128', width:2, height:40,
+      displayValue:true, fontSize:10, margin:4,
+      background:'#FFFFFF', lineColor:'#000000'
+    });
+    return canvas.toDataURL('image/png');
+  } catch(e) {
+    // Si el texto tiene caracteres inválidos, usar solo alfanuméricos
+    const clean=texto.replace(/[^A-Z0-9\-\.\/\+\s]/gi,'').substring(0,20)||'MW-'+Date.now();
+    JsBarcode(canvas, clean, {format:'CODE128',width:2,height:40,displayValue:true,fontSize:10,margin:4,background:'#FFFFFF',lineColor:'#000000'});
+    return canvas.toDataURL('image/png');
+  }
+}
+
+function codigoParaDeteccion(d, numPapeleta) {
+  // Formato: MW-PLACA-ID-AÑO o MW-ID-FECHA si no hay placa
+  if (d && d.placa) return `MW-${d.placa}-ID${d.id}`;
+  if (d) return `MW-ID${d.id}-${new Date(d.fecha_hora).getFullYear()}`;
+  return numPapeleta.replace(/[^A-Z0-9\-]/gi,'');
+}
+
+// ══════════════════════════════════════
+//  MODAL HELPERS
+// ══════════════════════════════════════
+function abrirModal(id) {
+  if (!sbClient){mostrarToast('⚠ Conecta a Supabase primero');return;}
+  if (id==='modal-pdf') actualizarPreview();
+  if (id==='modal-papeleta') actualizarPreviewPap();
+  document.getElementById(id).classList.add('open');
+}
+function cerrarModal(id){document.getElementById(id).classList.remove('open');}
+
+function setCols(n) {
+  pdfCols=n;
+  document.querySelectorAll('.col-opt').forEach(b=>b.classList.toggle('active',parseInt(b.textContent)===n));
+}
+
+// ══════════════════════════════════════
+//  PDF PLACAS
+// ══════════════════════════════════════
+function getDataParaPDF() {
+  const r=document.querySelector('input[name="rango"]:checked').value;
+  let d=allData;
+  if(r==='hoy'){const h=new Date();h.setHours(0,0,0,0);d=d.filter(x=>new Date(x.fecha_hora)>=h);}
+  else if(r==='24h'){d=d.filter(x=>new Date(x.fecha_hora)>=new Date(Date.now()-86400000));}
+  else if(r==='filtro'){d=filtrarDatos();}
+  return d.filter(x=>x.placa);
+}
+function actualizarPreview(){document.getElementById('preview-n').textContent=getDataParaPDF().length;}
+
+async function generarPDF() {
+  const datos=getDataParaPDF();
+  if(!datos.length){mostrarToast('⚠ No hay placas para exportar.');return;}
+  const btn=document.getElementById('btn-generar');
+  btn.disabled=true; btn.textContent='⏳ Generando PDF...';
+  const incImg=document.getElementById('chk-img').checked;
+  const incFecha=document.getElementById('chk-fecha').checked;
+  const incConf=document.getElementById('chk-conf').checked;
+  const incTabla=document.getElementById('chk-tabla').checked;
+  const doc=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
+  const PW=210,PH=297,M=14,W=PW-M*2;
+  const C={bg:[8,12,16],bg2:[13,21,32],border:[30,58,82],accent:[0,212,255],placa:[240,224,64],text:[205,232,255],muted:[74,112,144],black:[0,0,0],white:[255,255,255]};
+  let y=0;
+  function nuevaPagina(){doc.addPage();doc.setFillColor(...C.bg);doc.rect(0,0,PW,PH,'F');y=M;}
+  // Portada
+  doc.setFillColor(...C.bg);doc.rect(0,0,PW,PH,'F');
+  doc.setFillColor(...C.placa);doc.rect(0,0,PW,1.5,'F');
+  doc.setFont('helvetica','bold');doc.setFontSize(28);doc.setTextColor(...C.placa);doc.text('MOTOWATCH',PW/2,42,{align:'center'});
+  doc.setFontSize(11);doc.setTextColor(...C.muted);doc.setFont('helvetica','normal');doc.text('REPORTE DE PLACAS DETECTADAS',PW/2,52,{align:'center'});
+  const bx=M,by=64,bw=W,bh=36;
+  doc.setFillColor(...C.bg2);doc.setDrawColor(...C.border);doc.setLineWidth(0.3);doc.rect(bx,by,bw,bh,'FD');
+  const now=new Date();
+  [['Generado el:',now.toLocaleString('es-PE',{dateStyle:'long',timeStyle:'medium'})],
+   ['Total de placas exportadas:',`${datos.length}`],
+   ['Rango:',document.querySelector('input[name="rango"]:checked').parentElement.querySelector('span').textContent]
+  ].forEach(([k,v],i)=>{
+    const fy=by+8+i*9;
+    doc.setFontSize(9);doc.setTextColor(...C.muted);doc.text(k,bx+5,fy);
+    doc.setTextColor(...C.accent);doc.text(v,bx+bw-5,fy,{align:'right'});
+  });
+  doc.setDrawColor(...C.border);doc.setLineWidth(0.3);doc.line(M,108,PW-M,108);
+  const prev=datos.slice(0,6);const pcw=W/3,pch=14;
+  doc.setFontSize(7);doc.setTextColor(...C.muted);doc.text('VISTA PREVIA —',M,116);
+  prev.forEach((d,i)=>{
+    const col=i%3,row=Math.floor(i/3),px=M+col*pcw,py=121+row*(pch+4);
+    doc.setFillColor(...C.placa);doc.rect(px,py,pcw-3,pch,'F');
+    doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(...C.black);
+    doc.text(d.placa,px+(pcw-3)/2,py+pch/2+1.5,{align:'center'});
+  });
+  if(datos.length>6){doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(...C.muted);doc.text(`+ ${datos.length-6} más en las siguientes páginas`,M,160);}
+  doc.setFontSize(7);doc.setTextColor(...C.muted);doc.text('Generado por MotoWatch · Sistema de Vigilancia con IA',PW/2,PH-8,{align:'center'});
+  // Páginas de contenido
+  nuevaPagina();
+  doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(...C.placa);doc.text('// DETALLE DE PLACAS DETECTADAS',M,y);y+=8;
+  const cols=pdfCols,cellW=W/cols,imgH=incImg?28:0,placaH=10,metaH=(incFecha?5.5:0)+(incConf?5.5:0),cellH=imgH+placaH+metaH+7;
+  for(let i=0;i<datos.length;i++){
+    const d=datos[i],col=i%cols,x=M+col*cellW;
+    if(col===0&&i!==0&&y+cellH>PH-M-10){
+      nuevaPagina();doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(...C.placa);
+      doc.text(`// PLACAS (cont.) — pág. ${doc.internal.getCurrentPageInfo().pageNumber}`,M,y);y+=8;
+    }
+    const cx=x+2,cy=y,cw=cellW-4;
+    doc.setFillColor(...C.bg2);doc.setDrawColor(...C.border);doc.setLineWidth(0.25);doc.rect(cx,cy,cw,cellH,'FD');
+    doc.setFillColor(...C.placa);doc.rect(cx,cy,1.5,cellH,'F');
+    let iy=cy+3;
+    if(incImg&&d.imagen_base64){try{doc.addImage('data:image/jpeg;base64,'+d.imagen_base64,'JPEG',cx+2,iy,cw-4,imgH);}catch(e){}iy+=imgH+2;}
+    else if(incImg){doc.setFillColor(...C.bg);doc.rect(cx+2,iy,cw-4,imgH,'F');doc.setFontSize(6);doc.setTextColor(...C.muted);doc.text('SIN IMAGEN',cx+cw/2,iy+imgH/2+1,{align:'center'});iy+=imgH+2;}
+    doc.setFillColor(...C.placa);doc.rect(cx+2,iy,cw-4,placaH,'F');
+    doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(...C.black);doc.text(d.placa,cx+cw/2,iy+placaH/2+2,{align:'center'});iy+=placaH+2;
+    doc.setFont('helvetica','normal');doc.setFontSize(6.5);
+    if(incFecha){const fs=new Date(d.fecha_hora).toLocaleString('es-PE',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'});doc.setTextColor(...C.muted);doc.text('FECHA:',cx+3,iy);doc.setTextColor(...C.text);doc.text(fs,cx+cw-3,iy,{align:'right'});iy+=5.5;}
+    if(incConf){const cf=(parseFloat(d.confianza_moto||0)*100).toFixed(0)+'%';doc.setTextColor(...C.muted);doc.text('CONF:',cx+3,iy);doc.setTextColor(...C.accent);doc.text(cf,cx+cw-3,iy,{align:'right'});}
+    if(col===cols-1||i===datos.length-1) y+=cellH+4;
+  }
+  if(incTabla&&datos.length){
+    if(y+30>PH-M) nuevaPagina(); else{y+=6;doc.setDrawColor(...C.border);doc.line(M,y,PW-M,y);y+=6;}
+    doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(...C.placa);doc.text('// TABLA RESUMEN',M,y);y+=6;
+    doc.autoTable({startY:y,head:[['#','PLACA','FECHA/HORA','PERSONAS','CONF.']],
+      body:datos.map((d,i)=>[i+1,d.placa,new Date(d.fecha_hora).toLocaleString('es-PE',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'}),d.num_personas,(parseFloat(d.confianza_moto||0)*100).toFixed(0)+'%']),
+      theme:'plain',styles:{fontSize:7.5,cellPadding:2.5,textColor:C.text,fillColor:C.bg2,lineColor:C.border,lineWidth:0.2},
+      headStyles:{fillColor:C.bg,textColor:C.placa,fontStyle:'bold',fontSize:7},
+      alternateRowStyles:{fillColor:[10,17,28]},
+      columnStyles:{0:{cellWidth:8},1:{cellWidth:28,fontStyle:'bold',textColor:C.placa},3:{halign:'center'},4:{halign:'center',textColor:C.accent}},
+      margin:{left:M,right:M}});
+  }
+  const total=doc.internal.getNumberOfPages();
+  for(let p=1;p<=total;p++){doc.setPage(p);doc.setFont('helvetica','normal');doc.setFontSize(6.5);doc.setTextColor(...C.muted);doc.text(`Pág. ${p} / ${total}  ·  MotoWatch`,PW/2,PH-5,{align:'center'});}
+  const ts=new Date().toISOString().slice(0,16).replace('T','_').replace(':','-');
+  doc.save(`motowatch_placas_${ts}.pdf`);
+  btn.disabled=false;btn.textContent='⬇ GENERAR Y DESCARGAR PDF';
+  cerrarModal('modal-pdf');mostrarToast(`✅ PDF generado con ${datos.length} placa(s)`,true,'ok-toast');
+}
+
+// ══════════════════════════════════════
+//  PAPELETAS
+// ══════════════════════════════════════
+function getDataParaPapeleta() {
+  const r=document.getElementById('pap-rango').value;
+  if(r==='una') return [null];
+  let d=allData;
+  if(r==='con-placa') d=d.filter(x=>x&&x.placa);
+  else if(r==='hoy'){const h=new Date();h.setHours(0,0,0,0);d=d.filter(x=>new Date(x.fecha_hora)>=h);}
+  else if(r==='24h') d=d.filter(x=>new Date(x.fecha_hora)>=new Date(Date.now()-86400000));
+  else if(r==='filtro') d=filtrarDatos();
+  return d;
+}
+function actualizarPreviewPap(){document.getElementById('pap-preview-n').textContent=getDataParaPapeleta().length;}
+
+// Papeleta rápida desde el botón de la card o detalle
+function papeletaRapida(id) {
+  const d=allData.find(x=>x.id===id);
+  if(!d) return;
+  generarPapeletasData([d]);
+}
+
+async function generarPapeletas() {
+  const datos=getDataParaPapeleta();
+  if(!datos.length){mostrarToast('⚠ No hay detecciones para generar papeletas.');return;}
+  await generarPapeletasData(datos);
+  cerrarModal('modal-papeleta');
+}
+
+async function generarPapeletasData(datos) {
+  const btn=document.getElementById('btn-pap-gen');
+  if(btn){btn.disabled=true;btn.textContent='⏳ Generando...';}
+  const inst=document.getElementById('pap-inst').value||'PNP - DIVISIÓN DE TRÁNSITO';
+  const unidad=document.getElementById('pap-unidad').value||'';
+  const efectivo=document.getElementById('pap-efectivo').value||'';
+  const numBase=document.getElementById('pap-numero').value||'2025-';
+  const lugar=document.getElementById('pap-lugar').value||'';
+  const distrito=document.getElementById('pap-distrito').value||'Huánuco';
+  const obs=document.getElementById('pap-obs').value||'';
+  const incImg=document.getElementById('pc-img').checked;
+  const incFirma=document.getElementById('pc-qr').checked;
+  const incConf=document.getElementById('pc-conf').checked;
+  const incLogo=document.getElementById('pc-logo').checked;
+  const incBarcode=document.getElementById('pc-barcode').checked;
+  const infrChecks=document.querySelectorAll('#inf-list input:checked');
+  const infracciones=Array.from(infrChecks).map(el=>({code:el.value,txt:el.parentElement.querySelector('.inf-txt').textContent.trim()}));
+
+  const doc=new jsPDF({orientation:'portrait',unit:'mm',format:'a5'});
+  const PW=148,PH=210,M=10;
+  const C={
+    bg:[252,252,250],white:[255,255,255],hdr:[10,40,80],hdr2:[20,60,120],
+    accent:[180,20,20],gold:[200,160,20],border:[160,175,190],
+    text:[30,30,30],muted:[100,110,120],
+    placa_bg:[240,224,64],placa_tx:[20,20,0],green:[30,120,50],light:[230,238,248],
+    barcode_bg:[255,255,255]
+  };
+
+  function dibujarPapeleta(doc,d,idx) {
+    const fecha=d?new Date(d.fecha_hora):new Date();
+    const fStr=fecha.toLocaleDateString('es-PE',{day:'2-digit',month:'2-digit',year:'numeric'});
+    const hStr=fecha.toLocaleTimeString('es-PE',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+    const numPapeleta=numBase+String(idx+1).padStart(6,'0');
+    const barcodeData=codigoParaDeteccion(d,numPapeleta);
+
+    // Fondo
+    doc.setFillColor(...C.bg);doc.rect(0,0,PW,PH,'F');
+    // Cabecera azul
+    doc.setFillColor(...C.hdr);doc.rect(0,0,PW,28,'F');
+    doc.setFillColor(...C.accent);doc.rect(0,26,PW,2,'F');
+    if(incLogo){
+      doc.setFillColor(...C.white);doc.circle(M+6,13,6.5,'F');
+      doc.setFillColor(...C.hdr2);doc.circle(M+6,13,5,'F');
+      doc.setFont('helvetica','bold');doc.setFontSize(5.5);doc.setTextColor(...C.white);doc.text('PNP',M+6,14.5,{align:'center'});
+    }
+    const lo=incLogo?16:0;
+    doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(...C.white);doc.text(inst,M+lo,10);
+    doc.setFont('helvetica','normal');doc.setFontSize(7);doc.text(unidad,M+lo,15.5);
+    doc.setFont('helvetica','bold');doc.setFontSize(7.5);doc.setTextColor(...C.gold);doc.text('N° PAPELETA',PW-M,9,{align:'right'});
+    doc.setFontSize(9.5);doc.setTextColor(...C.white);doc.text(numPapeleta,PW-M,16,{align:'right'});
+    // Título rojo
+    doc.setFillColor(...C.accent);doc.rect(0,28,PW,8,'F');
+    doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(...C.white);
+    doc.text('PAPELETA DE INFRACCIÓN DE TRÁNSITO',PW/2,33.5,{align:'center'});
+
+    let y=40;
+
+    // Vehículo
+    doc.setFillColor(...C.light);doc.rect(M,y,PW-M*2,6,'F');
+    doc.setFont('helvetica','bold');doc.setFontSize(7);doc.setTextColor(...C.hdr);doc.text('▌ DATOS DEL VEHÍCULO',M+2,y+4.2);y+=7;
+    const placaText=d?(d.placa||'___________'):'___________';
+    doc.setFillColor(...C.placa_bg);doc.setDrawColor(...C.border);doc.setLineWidth(0.4);doc.rect(M,y,50,14,'FD');
+    doc.setFont('helvetica','bold');doc.setFontSize(6);doc.setTextColor(...C.muted);doc.text('PLACA DE RODAJE',M+25,y+3.5,{align:'center'});
+    doc.setFontSize(14);doc.setTextColor(...C.placa_tx);doc.text(placaText,M+25,y+11,{align:'center'});
+    const rx=M+54,rw=PW-M*2-54;
+    [['TIPO:','Motocicleta'],['MARCA/MODELO:','____________________'],['COLOR:','____________']].forEach(([k,v],i)=>{
+      const fy=y+3.5+i*4.3;doc.setFont('helvetica','normal');doc.setFontSize(6.5);
+      doc.setTextColor(...C.muted);doc.text(k,rx,fy);doc.setTextColor(...C.text);doc.text(v,rx+rw,fy,{align:'right'});
+    });
+    y+=16;
+
+    // Infractor
+    doc.setFillColor(...C.light);doc.rect(M,y,PW-M*2,6,'F');
+    doc.setFont('helvetica','bold');doc.setFontSize(7);doc.setTextColor(...C.hdr);doc.text('▌ DATOS DEL INFRACTOR',M+2,y+4.2);y+=7;
+    [['APELLIDOS Y NOMBRES:','________________________________________'],['DNI / CE:','________________   LIC. CONDUCIR: ________________']].forEach(([k,v])=>{
+      doc.setFont('helvetica','normal');doc.setFontSize(6.5);
+      doc.setTextColor(...C.muted);doc.text(k,M,y);doc.setTextColor(...C.text);doc.text(v,M,y+3.5);y+=8;
+    });
+
+    // Lugar y hora
+    doc.setFillColor(...C.light);doc.rect(M,y,PW-M*2,6,'F');
+    doc.setFont('helvetica','bold');doc.setFontSize(7);doc.setTextColor(...C.hdr);doc.text('▌ LUGAR Y HORA',M+2,y+4.2);y+=7;
+    [['FECHA:',fStr,'HORA:',hStr],['LUGAR:',lugar||'________________________________','DIST.:',distrito||'____________']].forEach(row=>{
+      for(let i=0;i<row.length;i+=2){
+        const lx=i===0?M:M+(PW-M*2)*0.5;
+        doc.setFont('helvetica','normal');doc.setFontSize(6.5);
+        doc.setTextColor(...C.muted);doc.text(row[i],lx,y);doc.setTextColor(...C.text);doc.text(row[i+1],lx+16,y);
+      }
+      y+=5.5;
+    });
+
+    // Infracciones
+    doc.setFillColor(...C.light);doc.rect(M,y,PW-M*2,6,'F');
+    doc.setFont('helvetica','bold');doc.setFontSize(7);doc.setTextColor(...C.hdr);doc.text('▌ INFRACCIONES',M+2,y+4.2);y+=7;
+    if(infracciones.length){
+      infracciones.forEach(inf=>{
+        doc.setFillColor(...C.accent);doc.rect(M,y-3,3.5,3.5,'F');
+        doc.setFont('helvetica','bold');doc.setFontSize(5.5);doc.setTextColor(...C.white);doc.text('✓',M+0.5,y-0.2);
+        doc.setFontSize(6.5);doc.setTextColor(...C.accent);doc.text(inf.code,M+5,y);
+        doc.setFont('helvetica','normal');doc.setTextColor(...C.text);
+        const lines=doc.splitTextToSize(inf.txt.replace(inf.code,'').trim(),PW-M*2-20);
+        doc.text(lines,M+14,y);y+=lines.length>1?lines.length*3.8:5;
+      });
+    } else {
+      doc.setFont('helvetica','normal');doc.setFontSize(6.5);doc.setTextColor(...C.muted);
+      doc.text('[ ] _________________________________________________',M,y);y+=5;
+      doc.text('[ ] _________________________________________________',M,y);y+=5;
+    }
+
+    // Imagen evidencia + código de barras (lado derecho)
+    const rightX=PW-M-35,rightY=y;
+    if(incImg&&d&&d.imagen_base64){
+      try{
+        doc.addImage('data:image/jpeg;base64,'+d.imagen_base64,'JPEG',rightX,rightY,35,26);
+        doc.setDrawColor(...C.border);doc.setLineWidth(0.3);doc.rect(rightX,rightY,35,26,'D');
+        doc.setFont('helvetica','normal');doc.setFontSize(5.5);doc.setTextColor(...C.muted);
+        doc.text('EVIDENCIA FOTOGRÁFICA',rightX+17.5,rightY+29,{align:'center'});
+        if(incConf&&d){const cf=(parseFloat(d.confianza_moto||0)*100).toFixed(0);doc.setTextColor(...C.green);doc.text(`IA: ${cf}% conf.`,rightX+17.5,rightY+32,{align:'center'});}
+      }catch(e){}
+    }
+
+    // Código de barras
+    if(incBarcode){
+      try{
+        const barcodeImg=generarCodigoBarras(barcodeData);
+        const bcY=rightY+34,bcW=55,bcH=16,bcX=PW-M-bcW;
+        doc.setFillColor(...C.barcode_bg);doc.rect(bcX,bcY,bcW,bcH,'F');
+        doc.addImage(barcodeImg,'PNG',bcX,bcY,bcW,bcH);
+        doc.setFont('helvetica','normal');doc.setFontSize(5);doc.setTextColor(...C.muted);
+        doc.text('CÓDIGO DE PAPELETA',bcX+bcW/2,bcY+bcH+3,{align:'center'});
+      }catch(e){console.warn('Barcode error:',e);}
+    }
+
+    // Observaciones
+    if(obs.trim()){
+      doc.setFillColor(...C.light);doc.rect(M,y,PW-M*2-38,5.5,'F');
+      doc.setFont('helvetica','bold');doc.setFontSize(6.5);doc.setTextColor(...C.hdr);doc.text('▌ OBSERVACIONES',M+2,y+3.8);y+=6.5;
+      doc.setFont('helvetica','normal');doc.setFontSize(6);doc.setTextColor(...C.text);
+      const obsLines=doc.splitTextToSize(obs,PW-M*2-38);
+      doc.text(obsLines,M,y);y+=obsLines.length*3.5+2;
+    }
+    if(efectivo){doc.setFont('helvetica','normal');doc.setFontSize(6);doc.setTextColor(...C.muted);doc.text(`Agente: ${efectivo}`,M,y);y+=4;}
+
+    // Firmas
+    if(incFirma){
+      const fy=PH-34;
+      doc.setDrawColor(...C.border);doc.setLineWidth(0.25);
+      [{x:M,l:'FIRMA DEL INFRACTOR'},{x:M+42,l:'HUELLA DIGITAL'},{x:M+86,l:'FIRMA DEL AGENTE'}].forEach(z=>{
+        doc.line(z.x,fy+10,z.x+36,fy+10);
+        doc.setFont('helvetica','normal');doc.setFontSize(5.5);doc.setTextColor(...C.muted);doc.text(z.l,z.x+18,fy+13.5,{align:'center'});
+      });
+      doc.setFillColor(...C.light);doc.rect(M,fy+16,PW-M*2,6,'FD');
+      doc.setFont('helvetica','normal');doc.setFontSize(5.5);doc.setTextColor(...C.muted);
+      doc.text('[ ] El infractor se niega a firmar — Testigo: ________________________________  DNI: ________________',M+2,fy+20);
+    }
+
+    // Pie
+    doc.setFillColor(...C.hdr);doc.rect(0,PH-8,PW,8,'F');
+    doc.setFont('helvetica','normal');doc.setFontSize(5.5);doc.setTextColor(180,200,220);
+    doc.text('Esta papeleta tiene carácter de documento oficial. La falsificación es delito (Art. 427 C.P.)',PW/2,PH-4.5,{align:'center'});
+    doc.setTextColor(...C.gold);doc.text(numPapeleta,PW-M,PH-4.5,{align:'right'});
+  }
+
+  datos.forEach((d,idx)=>{
+    if(idx>0) doc.addPage();
+    dibujarPapeleta(doc,d,idx);
+  });
+
+  const ts=new Date().toISOString().slice(0,16).replace('T','_').replace(':','-');
+  doc.save(`papeletas_${ts}.pdf`);
+  if(btn){btn.disabled=false;btn.textContent='📋 GENERAR PAPELETAS PDF';}
+  mostrarToast(`✅ ${datos.length} papeleta(s) generada(s)`,true,'ok-toast');
+}
+
+// ══════════════════════════════════════
+//  TOAST
+// ══════════════════════════════════════
+function mostrarToast(msg, esPlaca=false, tipo='') {
+  const t=document.createElement('div');
+  t.className=`toast${esPlaca?' placa-toast':''}${tipo?' '+tipo:''}`;
+  t.textContent=msg;
+  document.getElementById('toast-container').appendChild(t);
+  setTimeout(()=>t.remove(),6000);
+}
+
+setInterval(()=>{if(sbClient) cargarDatos();},30000);
+</script>
+</body>
+</html>
