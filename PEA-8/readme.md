@@ -27,7 +27,8 @@ cd traffic_risk_detector
 python -m venv venv
 source venv/bin/activate        # Linux/Mac
 # venv\Scripts\activate         # Windows
-
+# entrar entorno virtual
+# venv\Scripts\activate
 # 3. Instalar dependencias
 pip install -r requirements.txt
 

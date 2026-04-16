@@ -27,3 +27,12 @@ opencv-python==4.7.0.72
 tensorflow-hub==0.13.0
 python-dotenv==1.0.1
 Pillow==9.5.0
+
+# python -m pip install tensorflow==2.10.0
+# python -m pip install numpy==1.23.5
+# python -m pip install opencv-python==4.7.0.72
+# python -m pip install tensorflow-hub==0.13.0
+# python -m pip install python-dotenv==1.0.1
+# python -m pip install Pillow==9.5.0
+# python -m pip install supabase==2.3.0
+# python -m pip install h11==0.14.0

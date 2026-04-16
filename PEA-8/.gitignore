@@ -1,0 +1,19 @@
+# Entorno virtual
+venv/
+# env/
+
+# Python
+# __pycache__/
+# *.pyc
+
+# Modelos
+# model/
+*.h5
+
+# Archivos temporales
+*.log
+*.tmp
+
+# Sistema
+.DS_Store
+Thumbs.db

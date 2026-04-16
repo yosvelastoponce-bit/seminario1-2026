@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Detector de Conductas de Riesgo</title>
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        .header {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            color: #667eea;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .status.online {
+            background: #4CAF50;
+            color: white;
+        }
+
+        /* Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 18px;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+
+        /* Métricas */
+        .metric {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .metric-label {
+            font-weight: bold;
+            color: #666;
+        }
+
+        .metric-value {
+            font-size: 20px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        /* Tabla de detecciones */
+        .detections-table {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background: #f5f5f5;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .risk-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .risk-critical { background: #ff4444; color: white; }
+        .risk-high     { background: #ff8800; color: white; }
+        .risk-medium   { background: #ffcc00; color: #333; }
+        .risk-low      { background: #4CAF50; color: white; }
+
+        /* Gráficos */
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin-top: 10px;
+        }
+
+        /* Botones */
+        .btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.3s;
+        }
+
+        .btn:hover { background: #5a67d8; }
+
+        .btn-sm {
+            padding: 5px 12px;
+            font-size: 12px;
+            border-radius: 6px;
+        }
+
+        /* ── SECCIÓN REGRESIÓN LINEAL ── */
+        .regression-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .regression-card h3 {
+            color: #667eea;
+            font-size: 18px;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+
+        .regression-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .regression-metrics {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .reg-metric-box {
+            background: #f7f8ff;
+            border: 1px solid #e0e4ff;
+            border-radius: 10px;
+            padding: 10px 18px;
+            min-width: 160px;
+            flex: 1;
+        }
+
+        .reg-metric-box .label {
+            font-size: 11px;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+
+        .reg-metric-box .value {
+            font-size: 22px;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .reg-metric-box .value.positive { color: #e53e3e; }
+        .reg-metric-box .value.negative { color: #38a169; }
+        .reg-metric-box .value.neutral  { color: #dd6b20; }
+
+        .regression-interpretation {
+            background: #eef0ff;
+            border-left: 4px solid #667eea;
+            padding: 10px 14px;
+            border-radius: 0 8px 8px 0;
+            font-size: 13px;
+            color: #444;
+            margin-bottom: 16px;
+        }
+
+        .regression-status {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .regression-chart-container {
+            position: relative;
+            height: 340px;
+        }
+
+        .regression-no-data {
+            text-align: center;
+            padding: 40px 20px;
+            color: #aaa;
+            font-size: 14px;
+        }
+
+        .behavior-filter {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .filter-btn {
+            background: #f0f0f0;
+            border: 1px solid #ddd;
+            color: #555;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .filter-btn.active,
+        .filter-btn:hover {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        /* Actualización en tiempo real */
+        .realtime-badge {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #4CAF50;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 25px;
+            font-size: 12px;
+            animation: pulse 2s infinite;
+            z-index: 999;
+        }
+
+        @keyframes pulse {
+            0%   { opacity: 1; }
+            50%  { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .stats-grid { grid-template-columns: 1fr; }
+            .header h1  { font-size: 22px; }
+            .reg-metric-box { min-width: 120px; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <!-- Header -->
+    <div class="header">
+        <h1>🚦 Detector de Conductas de Riesgo en Tránsito</h1>
+        <p>Monitoreo en tiempo real | Análisis de comportamiento | Alertas de seguridad vial</p>
+        <div class="status online" id="connectionStatus">🟢 Conectado en tiempo real</div>
+    </div>
+
+    <!-- Estadísticas Principales -->
+    <div class="stats-grid">
+        <div class="card">
+            <h3>📊 Resumen General</h3>
+            <div class="metric">
+                <span class="metric-label">Total Detecciones (hoy):</span>
+                <span class="metric-value" id="totalToday">0</span>
+            </div>
+            <div class="metric">
+                <span class="metric-label">Sesiones Activas:</span>
+                <span class="metric-value" id="activeSessions">0</span>
+            </div>
+            <div class="metric">
+                <span class="metric-label">DPM Promedio:</span>
+                <span class="metric-value" id="avgDPM">0</span>
+            </div>
+            <div class="metric">
+                <span class="metric-label">Riesgo Crítico:</span>
+                <span class="metric-value" id="criticalRisk">0</span>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>⚠️ Conductas Detectadas (Top 5)</h3>
+            <div id="topBehaviors"></div>
+        </div>
+
+        <div class="card">
+            <h3>📈 Detecciones por Minuto</h3>
+            <div class="chart-container">
+                <canvas id="dpmChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════
+         SECCIÓN DE REGRESIÓN LINEAL
+    ════════════════════════════════════════════════════════ -->
+    <div class="regression-card">
+        <h3>📉 Regresión Lineal — Tendencia y Predicción de DPM</h3>
+
+        <!-- Filtro por tipo de conducta -->
+        <div class="behavior-filter" id="behaviorFilter">
+            <button class="filter-btn active" data-behavior="all" onclick="applyRegressionFilter(this)">
+                Todas las conductas
+            </button>
+            <button class="filter-btn" data-behavior="pedestrian_phone"    onclick="applyRegressionFilter(this)">Peatón + celular</button>
+            <button class="filter-btn" data-behavior="jaywalking"          onclick="applyRegressionFilter(this)">Cruce indebido</button>
+            <button class="filter-btn" data-behavior="person_on_roadway"   onclick="applyRegressionFilter(this)">Persona en calzada</button>
+            <button class="filter-btn" data-behavior="cyclist_risky"       onclick="applyRegressionFilter(this)">Ciclista riesgoso</button>
+            <button class="filter-btn" data-behavior="crowd_risk_zone"     onclick="applyRegressionFilter(this)">Aglomeración</button>
+            <button class="filter-btn" data-behavior="motorcycle_no_helmet" onclick="applyRegressionFilter(this)">Moto sin casco</button>
+        </div>
+
+        <!-- Botón de recálculo manual -->
+        <div class="regression-header">
+            <button class="btn btn-sm" onclick="forceRegressionRefresh()">🔄 Recalcular ahora</button>
+            <span class="regression-status" id="regressionStatus">Esperando datos…</span>
+        </div>
+
+        <!-- Métricas del modelo -->
+        <div class="regression-metrics" id="regressionMetrics" style="display:none;">
+            <div class="reg-metric-box">
+                <div class="label">Pendiente (slope)</div>
+                <div class="value" id="regSlope">—</div>
+            </div>
+            <div class="reg-metric-box">
+                <div class="label">Intercepto</div>
+                <div class="value" id="regIntercept">—</div>
+            </div>
+            <div class="reg-metric-box">
+                <div class="label">R² (ajuste del modelo)</div>
+                <div class="value" id="regR2">—</div>
+            </div>
+            <div class="reg-metric-box">
+                <div class="label">DPM predicho (+10 min)</div>
+                <div class="value" id="regForecast">—</div>
+            </div>
+        </div>
+
+        <!-- Interpretación -->
+        <div class="regression-interpretation" id="regressionInterp" style="display:none;"></div>
+
+        <!-- Gráfico -->
+        <div class="regression-chart-container">
+            <div class="regression-no-data" id="regressionNoData">
+                Sin suficientes datos para calcular la regresión.<br>
+                Se necesitan al menos 5 minutos de detecciones.
+            </div>
+            <canvas id="regressionChart" style="display:none;"></canvas>
+        </div>
+    </div>
+
+    <!-- Tabla de Detecciones Recientes -->
+    <div class="card">
+        <h3>🕒 Detecciones Recientes</h3>
+        <div class="detections-table">
+            <table id="detectionsTable">
+                <thead>
+                    <tr>
+                        <th>Hora</th>
+                        <th>Conducta</th>
+                        <th>Riesgo</th>
+                        <th>Confianza</th>
+                        <th>Ubicación</th>
+                        <th>Imagen</th>
+                    </tr>
+                </thead>
+                <tbody id="detectionsBody">
+                    <tr><td colspan="6">Cargando datos...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Gráfico de Distribución -->
+    <div class="card">
+        <h3>📊 Distribución por Tipo de Conducta</h3>
+        <div class="chart-container">
+            <canvas id="behaviorChart"></canvas>
+        </div>
+    </div>
+
+</div><!-- /container -->
+
+<div class="realtime-badge" id="realtimeBadge">🔄 Actualización en tiempo real</div>
+
+<!-- ════════════════════════════════════════════════════════ -->
+<script>
+// ── Socket.IO ─────────────────────────────────────────────
+const socket = io();
+
+// ── Estado de gráficos ────────────────────────────────────
+let dpmChart        = null;
+let behaviorChart   = null;
+let regressionChart = null;
+
+// Conducta activa para la regresión
+let activeBehavior = 'all';
+
+// ── Conexión ──────────────────────────────────────────────
+socket.on('connect', () => {
+    document.getElementById('connectionStatus').textContent = '🟢 Conectado en tiempo real';
+    document.getElementById('connectionStatus').className = 'status online';
+});
+
+socket.on('disconnect', () => {
+    document.getElementById('connectionStatus').textContent = '🔴 Desconectado';
+    document.getElementById('connectionStatus').className = 'status';
+});
+
+socket.on('new_detection', () => {
+    loadDashboardData();
+    const badge = document.getElementById('realtimeBadge');
+    badge.style.background = '#ff4444';
+    setTimeout(() => { badge.style.background = '#4CAF50'; }, 1000);
+});
+
+socket.on('stats_update', data => updateCharts(data));
+
+// Recibir actualización automática de regresión desde el servidor
+socket.on('regression_update', data => {
+    // Solo actualizar si corresponde a la conducta activa o no hay filtro activo
+    if (!data.behavior_type || data.behavior_type === activeBehavior) {
+        renderRegression(data);
+    }
+});
+
+// ════════════════════════════════════════════════════════════
+// REGRESIÓN LINEAL
+// ════════════════════════════════════════════════════════════
+
+function applyRegressionFilter(btn) {
+    // Actualizar botones activos
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeBehavior = btn.dataset.behavior;
+
+    // Solicitar regresión vía WebSocket (más rápido que fetch)
+    socket.emit('request_regression', { behavior: activeBehavior });
+    document.getElementById('regressionStatus').textContent = 'Recalculando…';
+}
+
+async function forceRegressionRefresh() {
+    document.getElementById('regressionStatus').textContent = 'Recalculando…';
+    try {
+        const res  = await fetch('/api/regression/refresh', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ behavior: activeBehavior })
+        });
+        const data = await res.json();
+        renderRegression(data);
+    } catch (e) {
+        document.getElementById('regressionStatus').textContent = 'Error al recalcular';
+        console.error('Error refresh regresión:', e);
+    }
+}
+
+async function loadRegression() {
+    try {
+        const res  = await fetch(`/api/regression?behavior=${activeBehavior}`);
+        const data = await res.json();
+        renderRegression(data);
+    } catch (e) {
+        console.error('Error cargando regresión:', e);
+    }
+}
+
+function renderRegression(data) {
+    const noDataEl    = document.getElementById('regressionNoData');
+    const canvasEl    = document.getElementById('regressionChart');
+    const metricsEl   = document.getElementById('regressionMetrics');
+    const interpEl    = document.getElementById('regressionInterp');
+    const statusEl    = document.getElementById('regressionStatus');
+
+    if (!data.model_trained) {
+        noDataEl.style.display  = 'block';
+        canvasEl.style.display  = 'none';
+        metricsEl.style.display = 'none';
+        interpEl.style.display  = 'none';
+        statusEl.textContent    = data.training_error || 'Sin datos suficientes';
+        return;
+    }
+
+    // ── Mostrar métricas ────────────────────────────────────
+    noDataEl.style.display  = 'none';
+    canvasEl.style.display  = 'block';
+    metricsEl.style.display = 'flex';
+    interpEl.style.display  = 'block';
+
+    // Pendiente con color semántico
+    const slopeEl = document.getElementById('regSlope');
+    slopeEl.textContent = data.slope.toFixed(4);
+    slopeEl.className   = 'value ' + (data.slope > 0.01 ? 'positive' : data.slope < -0.01 ? 'negative' : 'neutral');
+
+    document.getElementById('regIntercept').textContent = data.intercept.toFixed(3);
+
+    const r2El = document.getElementById('regR2');
+    r2El.textContent = data.r_squared.toFixed(3);
+    r2El.className   = 'value ' + (data.r_squared >= 0.7 ? '' : 'neutral');
+
+    // Último valor predicho
+    const lastForecast = data.forecast_points.at(-1);
+    document.getElementById('regForecast').textContent =
+        lastForecast ? lastForecast.y.toFixed(2) : '—';
+
+    // Interpretación
+    interpEl.textContent = data.interpretation || '';
+
+    // Timestamp
+    if (data.last_trained_at) {
+        const dt = new Date(data.last_trained_at);
+        statusEl.textContent = `Última actualización: ${dt.toLocaleTimeString()}`;
+    }
+
+    // ── Construir datasets para Chart.js ───────────────────
+    const histLabels = data.historical_points.map(p => p.x);
+    const histActual = data.historical_points.map(p => p.y);
+    const histLine   = data.regression_line.map(p => p.y);
+    const foreLabels = data.forecast_points.map(p => p.x);
+    const foreVals   = data.forecast_points.map(p => p.y);
+
+    // Etiquetas unificadas: histórico + futuro
+    const allLabels = [...histLabels, ...foreLabels];
+    const nullPad   = new Array(histLabels.length).fill(null);
+
+    // Dataset 1: puntos reales (scatter-like con line)
+    const dsActual = {
+        label: 'DPM real',
+        data: [...histActual, ...new Array(foreLabels.length).fill(null)],
+        borderColor: 'rgba(102,126,234,0.8)',
+        backgroundColor: 'rgba(102,126,234,0.15)',
+        pointRadius: 3,
+        pointHoverRadius: 5,
+        tension: 0.3,
+        fill: true,
+        order: 3,
+    };
+
+    // Dataset 2: recta de regresión (sobre datos históricos)
+    const dsRegLine = {
+        label: 'Recta de regresión',
+        data: [...histLine, ...new Array(foreLabels.length).fill(null)],
+        borderColor: '#e53e3e',
+        backgroundColor: 'transparent',
+        borderWidth: 2.5,
+        borderDash: [],
+        pointRadius: 0,
+        tension: 0,
+        fill: false,
+        order: 2,
+    };
+
+    // Dataset 3: extensión de la recta hacia el futuro (predicción)
+    // Conectamos el último punto histórico con el primer punto predicho
+    const lastHistY = histLine.at(-1) ?? null;
+    const foreLineData = [
+        ...new Array(histLabels.length - 1).fill(null),
+        lastHistY,         // punto de empalme (último histórico)
+        ...foreVals,
+    ];
+
+    const dsForecast = {
+        label: `Predicción (+${foreLabels.length} min)`,
+        data: foreLineData,
+        borderColor: '#e53e3e',
+        backgroundColor: 'rgba(229,62,62,0.08)',
+        borderWidth: 2.5,
+        borderDash: [6, 4],
+        pointRadius: [
+            ...new Array(histLabels.length).fill(0),
+            ...new Array(foreLabels.length).fill(4),
+        ],
+        pointBackgroundColor: '#e53e3e',
+        tension: 0,
+        fill: false,
+        order: 1,
+    };
+
+    // ── Crear o actualizar gráfico ─────────────────────────
+    if (regressionChart) {
+        regressionChart.data.labels                  = allLabels;
+        regressionChart.data.datasets[0].data        = dsActual.data;
+        regressionChart.data.datasets[1].data        = dsRegLine.data;
+        regressionChart.data.datasets[2].data        = dsForecast.data;
+        regressionChart.data.datasets[2].pointRadius = dsForecast.pointRadius;
+        regressionChart.update('active');
+        return;
+    }
+
+    const ctx = document.getElementById('regressionChart').getContext('2d');
+    regressionChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels:   allLabels,
+            datasets: [dsActual, dsRegLine, dsForecast],
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+                legend: { position: 'top' },
+                tooltip: {
+                    callbacks: {
+                        label: ctx => {
+                            const v = ctx.parsed.y;
+                            return v !== null
+                                ? `${ctx.dataset.label}: ${v.toFixed(2)} det/min`
+                                : null;
+                        },
+                    },
+                },
+                // Anotación vertical que separa histórico de predicción
+                annotation: {
+                    annotations: {
+                        divider: {
+                            type: 'line',
+                            xMin: histLabels.length - 0.5,
+                            xMax: histLabels.length - 0.5,
+                            borderColor: '#aaa',
+                            borderWidth: 1,
+                            borderDash: [4, 4],
+                            label: {
+                                display: true,
+                                content: 'ahora →',
+                                position: 'start',
+                                font: { size: 11 },
+                                color: '#999',
+                            },
+                        },
+                    },
+                },
+            },
+            scales: {
+                x: {
+                    title: { display: true, text: 'Tiempo (HH:MM)' },
+                    ticks: {
+                        maxTicksLimit: 20,
+                        maxRotation: 45,
+                    },
+                },
+                y: {
+                    title: { display: true, text: 'Detecciones / minuto' },
+                    beginAtZero: true,
+                    suggestedMin: 0,
+                },
+            },
+        },
+    });
+}
+
+// ════════════════════════════════════════════════════════════
+// DASHBOARD GENERAL
+// ════════════════════════════════════════════════════════════
+
+async function loadDashboardData() {
+    try {
+        const response = await fetch('/api/stats');
+        const data     = await response.json();
+        updateDashboard(data);
+        updateCharts(data);
+    } catch (error) {
+        console.error('Error cargando datos:', error);
+    }
+}
+
+function updateDashboard(data) {
+    const today = new Date().toISOString().split('T')[0];
+    const todayDet = data.recent_detections.filter(d => d.detected_date === today);
+    document.getElementById('totalToday').textContent = todayDet.length;
+    document.getElementById('activeSessions').textContent = data.sessions.length;
+
+    const criticalCount = data.recent_detections.filter(d => d.risk_level === 'critical').length;
+    document.getElementById('criticalRisk').textContent = criticalCount;
+
+    const behaviors = data.risk_summary;
+    const topHtml = Object.entries(behaviors).slice(0, 5).map(([key, value]) => `
+        <div class="metric">
+            <span class="metric-label">${value.label || key}:</span>
+            <span class="metric-value">${value.total}</span>
+        </div>
+    `).join('');
+    document.getElementById('topBehaviors').innerHTML = topHtml || '<p>No hay datos</p>';
+
+    const tableBody = document.getElementById('detectionsBody');
+    if (!data.recent_detections.length) {
+        tableBody.innerHTML = '<tr><td colspan="6">No hay detecciones recientes</td></tr>';
+    } else {
+        tableBody.innerHTML = data.recent_detections.slice(0, 20).map(d => `
+            <tr>
+                <td>${new Date(d.detected_at).toLocaleTimeString()}</td>
+                <td>${d.behavior_label}</td>
+                <td><span class="risk-badge risk-${d.risk_level}">${d.risk_level.toUpperCase()}</span></td>
+                <td>${(d.confidence * 100).toFixed(1)}%</td>
+                <td>${d.monitoring_sessions?.location || 'N/A'}</td>
+                <td>${d.extra_data?.image_url
+                    ? `<button class="btn btn-sm" onclick="viewImage('${d.extra_data.image_url}')">Ver</button>`
+                    : '<span style="color:#999;">Sin imagen</span>'
+                }</td>
+            </tr>
+        `).join('');
+    }
+}
+
+function updateCharts(data) {
+    // ── Gráfico DPM ─────────────────────────────────────────
+    const dpmData   = data.dpm_stats?.realtime_dpm || [];
+    const minutes   = dpmData.map(d => new Date(d.minute_bucket).toLocaleTimeString());
+    const dets      = dpmData.map(d => d.detections);
+
+    if (dpmChart) {
+        dpmChart.data.labels           = minutes.slice(-10);
+        dpmChart.data.datasets[0].data = dets.slice(-10);
+        dpmChart.update();
+    } else {
+        const ctx = document.getElementById('dpmChart').getContext('2d');
+        dpmChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: minutes.slice(-10),
+                datasets: [{
+                    label: 'Detecciones por Minuto',
+                    data: dets.slice(-10),
+                    borderColor: '#667eea',
+                    backgroundColor: 'rgba(102,126,234,0.1)',
+                    tension: 0.4,
+                }],
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { position: 'top' } },
+            },
+        });
+    }
+
+    // ── Gráfico distribución por conducta ───────────────────
+    const behaviors     = data.risk_summary;
+    const behaviorLbls  = Object.values(behaviors).map(b => b.label);
+    const behaviorCts   = Object.values(behaviors).map(b => b.total);
+
+    if (behaviorChart) {
+        behaviorChart.data.labels           = behaviorLbls;
+        behaviorChart.data.datasets[0].data = behaviorCts;
+        behaviorChart.update();
+    } else {
+        const ctx2 = document.getElementById('behaviorChart').getContext('2d');
+        behaviorChart = new Chart(ctx2, {
+            type: 'bar',
+            data: {
+                labels: behaviorLbls,
+                datasets: [{
+                    label: 'Número de Detecciones',
+                    data: behaviorCts,
+                    backgroundColor: 'rgba(102,126,234,0.6)',
+                    borderColor: '#667eea',
+                    borderWidth: 1,
+                }],
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: { y: { beginAtZero: true } },
+            },
+        });
+    }
+
+    // DPM promedio en el resumen
+    if (dpmData.length) {
+        const avgDPM = (dets.reduce((a, b) => a + b, 0) / dets.length).toFixed(1);
+        document.getElementById('avgDPM').textContent = avgDPM;
+    }
+}
+
+function viewImage(url) {
+    window.open(url, '_blank');
+}
+
+// ════════════════════════════════════════════════════════════
+// ARRANQUE
+// ════════════════════════════════════════════════════════════
+
+// Carga inicial
+loadDashboardData();
+loadRegression();
+
+// Actualizar dashboard general cada 10 s
+setInterval(loadDashboardData, 10_000);
+
+// Actualizar regresión cada 60 s desde el cliente
+// (el servidor también la empuja por WebSocket cada REGRESSION_UPDATE_INTERVAL)
+setInterval(loadRegression, 60_000);
+
+// Solicitar stats por WS cada 30 s
+setInterval(() => { socket.emit('request_update'); }, 30_000);
+</script>
+</body>
+</html>
