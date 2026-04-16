@@ -1,0 +1,668 @@
+2026-04-16 13:46:42,744 [INFO] Inicializando Traffic Risk Detector…
+2026-04-16 13:46:42,745 [INFO] Supabase client inicializado → https://vvsbwpjxwdpzuepwccug.supabase.co
+2026-04-16 13:46:43,283 [WARNING] Error Supabase POST [monitoring_sessions]: HTTP Error 401: Unauthorized
+2026-04-16 13:46:43,285 [ERROR] No se pudo crear la sesión en Supabase
+2026-04-16 13:48:48,834 [INFO] Inicializando Traffic Risk Detector…
+2026-04-16 13:48:48,836 [INFO] Supabase client inicializado → https://vvsbwpjxwdpzuepwccug.supabase.co
+2026-04-16 13:48:49,419 [WARNING] Error Supabase POST [monitoring_sessions]: HTTP Error 401: Unauthorized
+2026-04-16 13:48:49,423 [ERROR] No se pudo crear la sesión en Supabase
+2026-04-16 13:49:15,600 [INFO] Descargando modelo desde TF Hub (primera vez)…
+2026-04-16 13:49:16,638 [WARNING] From C:\laragon\bin\python\python-3.13\Lib\site-packages\tf_keras\src\losses.py:2976: The name tf.losses.sparse_softmax_cross_entropy is deprecated. Please use tf.compat.v1.losses.sparse_softmax_cross_entropy instead.
+
+2026-04-16 13:49:16,774 [INFO] Using C:\Users\ESTUDI~1\AppData\Local\Temp\tfhub_modules to cache modules.
+2026-04-16 13:49:16,812 [WARNING] From C:\laragon\bin\python\python-3.13\Lib\site-packages\tensorflow_hub\resolver.py:120: The name tf.gfile.MakeDirs is deprecated. Please use tf.io.gfile.makedirs instead.
+
+2026-04-16 13:49:16,816 [INFO] Downloading TF-Hub Module 'https://tfhub.dev/tensorflow/ssd_mobilenet_v2/2'.
+2026-04-16 13:49:21,356 [INFO] Downloaded https://tfhub.dev/tensorflow/ssd_mobilenet_v2/2, Total size: 31.88MB
+2026-04-16 13:49:21,360 [INFO] Downloaded TF-Hub Module 'https://tfhub.dev/tensorflow/ssd_mobilenet_v2/2'.
+2026-04-16 13:49:21,362 [WARNING] From C:\laragon\bin\python\python-3.13\Lib\site-packages\tensorflow_hub\module_v2.py:126: The name tf.saved_model.load_v2 is deprecated. Please use tf.compat.v2.saved_model.load instead.
+
+2026-04-16 13:49:25,004 [INFO] Fingerprint not found. Saved model loading will continue.
+2026-04-16 13:49:25,004 [INFO] path_and_singleprint metric could not be logged. Saved model loading will continue.
+2026-04-16 13:49:27,936 [INFO] Assets written to: ./model\assets
+2026-04-16 13:49:28,057 [INFO] Modelo guardado en ./model
+2026-04-16 13:49:29,244 [INFO] Cámara abierta. Presiona 'q' para salir.
+2026-04-16 13:49:30,716 [INFO] [jaywalking] Cruce indebido | conf=0.80 | riesgo=high
+2026-04-16 13:49:30,716 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.68 | riesgo=medium
+2026-04-16 13:55:30,688 [INFO] Inicializando Traffic Risk Detector…
+2026-04-16 13:55:30,689 [INFO] Supabase client inicializado → https://vvsbwpjxwdpzuepwccug.supabase.co
+2026-04-16 13:55:31,461 [INFO] Sesión creada: f734baef-3d1f-4fcc-a9f1-9a43a35323af
+2026-04-16 13:55:42,954 [INFO] Inicializando Traffic Risk Detector…
+2026-04-16 13:55:42,955 [INFO] Supabase client inicializado → https://vvsbwpjxwdpzuepwccug.supabase.co
+2026-04-16 13:55:43,231 [INFO] Sesión creada: e8ee7b40-68c3-4f5a-8f4b-8da3d9988531
+2026-04-16 14:12:26,702 [INFO] Inicializando Traffic Risk Detector…
+2026-04-16 14:12:26,703 [INFO] Supabase client inicializado → https://vvsbwpjxwdpzuepwccug.supabase.co
+2026-04-16 14:12:27,643 [INFO] Sesión creada: 567b2e56-84ea-4c6f-a9b7-94c1808b2557
+2026-04-16 14:13:16,850 [INFO] Cargando modelo local desde ./model …
+2026-04-16 14:13:24,256 [INFO] Cámara abierta. Presiona 'q' para salir.
+2026-04-16 14:13:25,872 [INFO] [jaywalking] Cruce indebido | conf=0.75 | riesgo=high
+2026-04-16 14:13:26,002 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.67 | riesgo=medium
+2026-04-16 14:13:26,674 [INFO] [jaywalking] Cruce indebido | conf=0.74 | riesgo=high
+2026-04-16 14:13:26,861 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.65 | riesgo=medium
+2026-04-16 14:13:27,484 [INFO] [jaywalking] Cruce indebido | conf=0.74 | riesgo=high
+2026-04-16 14:13:27,736 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.69 | riesgo=medium
+2026-04-16 14:13:28,356 [INFO] [jaywalking] Cruce indebido | conf=0.69 | riesgo=high
+2026-04-16 14:13:28,548 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.67 | riesgo=medium
+2026-04-16 14:13:29,182 [INFO] [jaywalking] Cruce indebido | conf=0.73 | riesgo=high
+2026-04-16 14:13:29,366 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.74 | riesgo=medium
+2026-04-16 14:13:29,987 [INFO] [jaywalking] Cruce indebido | conf=0.80 | riesgo=high
+2026-04-16 14:13:30,272 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.64 | riesgo=medium
+2026-04-16 14:13:30,799 [INFO] [jaywalking] Cruce indebido | conf=0.77 | riesgo=high
+2026-04-16 14:13:31,148 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.67 | riesgo=medium
+2026-04-16 14:13:31,634 [INFO] [jaywalking] Cruce indebido | conf=0.77 | riesgo=high
+2026-04-16 14:13:32,002 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.67 | riesgo=medium
+2026-04-16 14:13:32,447 [INFO] [jaywalking] Cruce indebido | conf=0.76 | riesgo=high
+2026-04-16 14:13:32,830 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.68 | riesgo=medium
+2026-04-16 14:13:33,305 [INFO] [jaywalking] Cruce indebido | conf=0.77 | riesgo=high
+2026-04-16 14:13:33,655 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.69 | riesgo=medium
+2026-04-16 14:13:34,112 [INFO] [jaywalking] Cruce indebido | conf=0.77 | riesgo=high
+2026-04-16 14:13:34,514 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.65 | riesgo=medium
+2026-04-16 14:13:34,962 [INFO] [jaywalking] Cruce indebido | conf=0.71 | riesgo=high
+2026-04-16 14:13:35,366 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.67 | riesgo=medium
+2026-04-16 14:13:35,767 [INFO] [jaywalking] Cruce indebido | conf=0.80 | riesgo=high
+2026-04-16 14:13:36,194 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.74 | riesgo=medium
+2026-04-16 14:13:36,585 [INFO] [jaywalking] Cruce indebido | conf=0.78 | riesgo=high
+2026-04-16 14:13:37,041 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.66 | riesgo=medium
+2026-04-16 14:13:37,421 [INFO] [jaywalking] Cruce indebido | conf=0.76 | riesgo=high
+2026-04-16 14:13:37,855 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.65 | riesgo=medium
+2026-04-16 14:13:38,244 [INFO] [jaywalking] Cruce indebido | conf=0.77 | riesgo=high
+2026-04-16 14:13:38,701 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.66 | riesgo=medium
+2026-04-16 14:13:39,066 [INFO] [jaywalking] Cruce indebido | conf=0.80 | riesgo=high
+2026-04-16 14:13:39,505 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.73 | riesgo=medium
+2026-04-16 14:13:39,891 [INFO] [jaywalking] Cruce indebido | conf=0.78 | riesgo=high
+2026-04-16 14:13:40,317 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.62 | riesgo=medium
+2026-04-16 14:13:40,720 [INFO] [jaywalking] Cruce indebido | conf=0.77 | riesgo=high
+2026-04-16 14:13:41,143 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.63 | riesgo=medium
+2026-04-16 14:13:41,544 [INFO] [jaywalking] Cruce indebido | conf=0.70 | riesgo=high
+2026-04-16 14:13:42,022 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.59 | riesgo=medium
+2026-04-16 14:13:42,355 [INFO] [jaywalking] Cruce indebido | conf=0.69 | riesgo=high
+2026-04-16 14:13:42,842 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.62 | riesgo=medium
+2026-04-16 14:13:43,210 [INFO] [jaywalking] Cruce indebido | conf=0.71 | riesgo=high
+2026-04-16 14:13:43,712 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.61 | riesgo=medium
+2026-04-16 14:13:44,085 [INFO] [jaywalking] Cruce indebido | conf=0.69 | riesgo=high
+2026-04-16 14:13:44,548 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.62 | riesgo=medium
+2026-04-16 14:13:44,947 [INFO] [jaywalking] Cruce indebido | conf=0.74 | riesgo=high
+2026-04-16 14:13:45,361 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.68 | riesgo=medium
+2026-04-16 14:13:45,752 [INFO] [jaywalking] Cruce indebido | conf=0.71 | riesgo=high
+2026-04-16 14:13:46,161 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.72 | riesgo=medium
+2026-04-16 14:13:46,593 [INFO] [jaywalking] Cruce indebido | conf=0.79 | riesgo=high
+2026-04-16 14:13:46,969 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.67 | riesgo=medium
+2026-04-16 14:13:47,445 [INFO] [jaywalking] Cruce indebido | conf=0.79 | riesgo=high
+2026-04-16 14:13:47,831 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.73 | riesgo=medium
+2026-04-16 14:13:48,258 [INFO] [jaywalking] Cruce indebido | conf=0.83 | riesgo=high
+2026-04-16 14:13:48,647 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.74 | riesgo=medium
+2026-04-16 14:13:49,083 [INFO] [jaywalking] Cruce indebido | conf=0.84 | riesgo=high
+2026-04-16 14:13:49,494 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.69 | riesgo=medium
+2026-04-16 14:13:49,895 [INFO] [jaywalking] Cruce indebido | conf=0.76 | riesgo=high
+2026-04-16 14:13:50,339 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.70 | riesgo=medium
+2026-04-16 14:13:50,752 [INFO] [jaywalking] Cruce indebido | conf=0.76 | riesgo=high
+2026-04-16 14:13:51,150 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.72 | riesgo=medium
+2026-04-16 14:13:51,586 [INFO] [jaywalking] Cruce indebido | conf=0.80 | riesgo=high
+2026-04-16 14:13:51,995 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.73 | riesgo=medium
+2026-04-16 14:13:52,391 [INFO] [jaywalking] Cruce indebido | conf=0.77 | riesgo=high
+2026-04-16 14:13:52,846 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.66 | riesgo=medium
+2026-04-16 14:13:53,205 [INFO] [jaywalking] Cruce indebido | conf=0.78 | riesgo=high
+2026-04-16 14:13:53,656 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.74 | riesgo=medium
+2026-04-16 14:13:54,057 [INFO] [jaywalking] Cruce indebido | conf=0.78 | riesgo=high
+2026-04-16 14:13:54,485 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.71 | riesgo=medium
+2026-04-16 14:13:54,876 [INFO] [jaywalking] Cruce indebido | conf=0.75 | riesgo=high
+2026-04-16 14:13:55,298 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.71 | riesgo=medium
+2026-04-16 14:13:55,683 [INFO] [jaywalking] Cruce indebido | conf=0.86 | riesgo=high
+2026-04-16 14:13:56,136 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.74 | riesgo=medium
+2026-04-16 14:13:56,543 [INFO] [jaywalking] Cruce indebido | conf=0.74 | riesgo=high
+2026-04-16 14:13:56,987 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.73 | riesgo=medium
+2026-04-16 14:13:57,349 [INFO] [jaywalking] Cruce indebido | conf=0.81 | riesgo=high
+2026-04-16 14:13:57,805 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.66 | riesgo=medium
+2026-04-16 14:13:58,165 [INFO] [jaywalking] Cruce indebido | conf=0.76 | riesgo=high
+2026-04-16 14:13:58,692 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.67 | riesgo=medium
+2026-04-16 14:13:58,992 [INFO] [jaywalking] Cruce indebido | conf=0.79 | riesgo=high
+2026-04-16 14:13:59,493 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.75 | riesgo=medium
+2026-04-16 14:13:59,817 [INFO] [jaywalking] Cruce indebido | conf=0.79 | riesgo=high
+2026-04-16 14:14:00,325 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.74 | riesgo=medium
+2026-04-16 14:14:00,649 [INFO] [jaywalking] Cruce indebido | conf=0.79 | riesgo=high
+2026-04-16 14:14:01,129 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.74 | riesgo=medium
+2026-04-16 14:14:01,482 [INFO] [jaywalking] Cruce indebido | conf=0.78 | riesgo=high
+2026-04-16 14:14:01,968 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.73 | riesgo=medium
+2026-04-16 14:14:02,322 [INFO] [jaywalking] Cruce indebido | conf=0.83 | riesgo=high
+2026-04-16 14:14:02,836 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.69 | riesgo=medium
+2026-04-16 14:14:03,161 [INFO] [jaywalking] Cruce indebido | conf=0.77 | riesgo=high
+2026-04-16 14:14:03,649 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.71 | riesgo=medium
+2026-04-16 14:14:04,023 [INFO] [jaywalking] Cruce indebido | conf=0.81 | riesgo=high
+2026-04-16 14:14:04,464 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.75 | riesgo=medium
+2026-04-16 14:14:04,826 [INFO] [jaywalking] Cruce indebido | conf=0.75 | riesgo=high
+2026-04-16 14:14:05,328 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.74 | riesgo=medium
+2026-04-16 14:14:05,637 [INFO] [jaywalking] Cruce indebido | conf=0.85 | riesgo=high
+2026-04-16 14:14:06,142 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.67 | riesgo=medium
+2026-04-16 14:14:06,452 [INFO] [jaywalking] Cruce indebido | conf=0.79 | riesgo=high
+2026-04-16 14:14:07,000 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.66 | riesgo=medium
+2026-04-16 14:14:07,312 [INFO] [jaywalking] Cruce indebido | conf=0.78 | riesgo=high
+2026-04-16 14:14:07,809 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.69 | riesgo=medium
+2026-04-16 14:14:08,132 [INFO] [jaywalking] Cruce indebido | conf=0.87 | riesgo=high
+2026-04-16 14:14:08,642 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.69 | riesgo=medium
+2026-04-16 14:14:09,007 [INFO] [jaywalking] Cruce indebido | conf=0.86 | riesgo=high
+2026-04-16 14:14:09,465 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.71 | riesgo=medium
+2026-04-16 14:14:09,843 [INFO] [jaywalking] Cruce indebido | conf=0.77 | riesgo=high
+2026-04-16 14:14:10,287 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.66 | riesgo=medium
+2026-04-16 14:14:10,683 [INFO] [jaywalking] Cruce indebido | conf=0.77 | riesgo=high
+2026-04-16 14:14:11,172 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.71 | riesgo=medium
+2026-04-16 14:14:11,551 [INFO] [jaywalking] Cruce indebido | conf=0.77 | riesgo=high
+2026-04-16 14:14:12,020 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.73 | riesgo=medium
+2026-04-16 14:14:12,360 [INFO] [jaywalking] Cruce indebido | conf=0.76 | riesgo=high
+2026-04-16 14:14:12,898 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.72 | riesgo=medium
+2026-04-16 14:14:13,250 [INFO] [jaywalking] Cruce indebido | conf=0.73 | riesgo=high
+2026-04-16 14:14:13,774 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.72 | riesgo=medium
+2026-04-16 14:14:14,094 [INFO] [jaywalking] Cruce indebido | conf=0.75 | riesgo=high
+2026-04-16 14:14:14,606 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.73 | riesgo=medium
+2026-04-16 14:14:14,915 [INFO] [jaywalking] Cruce indebido | conf=0.73 | riesgo=high
+2026-04-16 14:14:15,446 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.74 | riesgo=medium
+2026-04-16 14:14:15,779 [INFO] [jaywalking] Cruce indebido | conf=0.77 | riesgo=high
+2026-04-16 14:14:16,288 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.74 | riesgo=medium
+2026-04-16 14:14:16,652 [INFO] [jaywalking] Cruce indebido | conf=0.77 | riesgo=high
+2026-04-16 14:14:17,152 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.75 | riesgo=medium
+2026-04-16 14:14:17,499 [INFO] [jaywalking] Cruce indebido | conf=0.76 | riesgo=high
+2026-04-16 14:14:18,014 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.74 | riesgo=medium
+2026-04-16 14:14:18,386 [INFO] [jaywalking] Cruce indebido | conf=0.78 | riesgo=high
+2026-04-16 14:14:18,890 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.76 | riesgo=medium
+2026-04-16 14:14:19,252 [INFO] [jaywalking] Cruce indebido | conf=0.79 | riesgo=high
+2026-04-16 14:14:19,731 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.75 | riesgo=medium
+2026-04-16 14:14:20,124 [INFO] [jaywalking] Cruce indebido | conf=0.78 | riesgo=high
+2026-04-16 14:14:20,532 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.76 | riesgo=medium
+2026-04-16 14:14:20,988 [INFO] [jaywalking] Cruce indebido | conf=0.80 | riesgo=high
+2026-04-16 14:14:21,376 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.75 | riesgo=medium
+2026-04-16 14:14:21,817 [INFO] [jaywalking] Cruce indebido | conf=0.80 | riesgo=high
+2026-04-16 14:14:22,211 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.76 | riesgo=medium
+2026-04-16 14:14:22,668 [INFO] [jaywalking] Cruce indebido | conf=0.80 | riesgo=high
+2026-04-16 14:14:23,025 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.75 | riesgo=medium
+2026-04-16 14:14:23,502 [INFO] [jaywalking] Cruce indebido | conf=0.76 | riesgo=high
+2026-04-16 14:14:23,844 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.72 | riesgo=medium
+2026-04-16 14:14:24,367 [INFO] [jaywalking] Cruce indebido | conf=0.75 | riesgo=high
+2026-04-16 14:14:24,657 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.72 | riesgo=medium
+2026-04-16 14:14:25,222 [INFO] [jaywalking] Cruce indebido | conf=0.75 | riesgo=high
+2026-04-16 14:14:25,466 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.72 | riesgo=medium
+2026-04-16 14:14:26,056 [INFO] [jaywalking] Cruce indebido | conf=0.76 | riesgo=high
+2026-04-16 14:14:26,277 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.73 | riesgo=medium
+2026-04-16 14:14:26,862 [INFO] [jaywalking] Cruce indebido | conf=0.77 | riesgo=high
+2026-04-16 14:14:27,136 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.73 | riesgo=medium
+2026-04-16 14:14:27,695 [INFO] [jaywalking] Cruce indebido | conf=0.75 | riesgo=high
+2026-04-16 14:14:27,992 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.72 | riesgo=medium
+2026-04-16 14:14:28,520 [INFO] [jaywalking] Cruce indebido | conf=0.75 | riesgo=high
+2026-04-16 14:14:28,837 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.72 | riesgo=medium
+2026-04-16 14:14:29,380 [INFO] [jaywalking] Cruce indebido | conf=0.75 | riesgo=high
+2026-04-16 14:14:29,643 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.73 | riesgo=medium
+2026-04-16 14:14:30,202 [INFO] [jaywalking] Cruce indebido | conf=0.75 | riesgo=high
+2026-04-16 14:14:30,535 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.73 | riesgo=medium
+2026-04-16 14:14:31,005 [INFO] [jaywalking] Cruce indebido | conf=0.76 | riesgo=high
+2026-04-16 14:14:31,350 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.71 | riesgo=medium
+2026-04-16 14:14:31,821 [INFO] [jaywalking] Cruce indebido | conf=0.76 | riesgo=high
+2026-04-16 14:14:32,165 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.73 | riesgo=medium
+2026-04-16 14:14:32,680 [INFO] [jaywalking] Cruce indebido | conf=0.77 | riesgo=high
+2026-04-16 14:14:32,977 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.75 | riesgo=medium
+2026-04-16 14:14:33,527 [INFO] [jaywalking] Cruce indebido | conf=0.77 | riesgo=high
+2026-04-16 14:14:33,789 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.74 | riesgo=medium
+2026-04-16 14:14:34,375 [INFO] [jaywalking] Cruce indebido | conf=0.76 | riesgo=high
+2026-04-16 14:14:34,625 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.74 | riesgo=medium
+2026-04-16 14:14:35,199 [INFO] [jaywalking] Cruce indebido | conf=0.76 | riesgo=high
+2026-04-16 14:14:35,473 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.73 | riesgo=medium
+2026-04-16 14:14:36,029 [INFO] [jaywalking] Cruce indebido | conf=0.76 | riesgo=high
+2026-04-16 14:14:36,304 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.74 | riesgo=medium
+2026-04-16 14:14:36,842 [INFO] [jaywalking] Cruce indebido | conf=0.76 | riesgo=high
+2026-04-16 14:14:37,152 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.74 | riesgo=medium
+2026-04-16 14:14:37,678 [INFO] [jaywalking] Cruce indebido | conf=0.73 | riesgo=high
+2026-04-16 14:14:38,023 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.74 | riesgo=medium
+2026-04-16 14:14:38,520 [INFO] [jaywalking] Cruce indebido | conf=0.79 | riesgo=high
+2026-04-16 14:14:38,830 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.72 | riesgo=medium
+2026-04-16 14:14:39,342 [INFO] [jaywalking] Cruce indebido | conf=0.76 | riesgo=high
+2026-04-16 14:14:39,707 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.69 | riesgo=medium
+2026-04-16 14:14:40,179 [INFO] [jaywalking] Cruce indebido | conf=0.78 | riesgo=high
+2026-04-16 14:14:40,562 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.77 | riesgo=medium
+2026-04-16 14:14:41,000 [INFO] [jaywalking] Cruce indebido | conf=0.77 | riesgo=high
+2026-04-16 14:14:41,378 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.76 | riesgo=medium
+2026-04-16 14:14:41,845 [INFO] [jaywalking] Cruce indebido | conf=0.79 | riesgo=high
+2026-04-16 14:14:42,194 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.76 | riesgo=medium
+2026-04-16 14:14:42,730 [INFO] [jaywalking] Cruce indebido | conf=0.78 | riesgo=high
+2026-04-16 14:14:43,027 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.78 | riesgo=medium
+2026-04-16 14:14:43,566 [INFO] [jaywalking] Cruce indebido | conf=0.76 | riesgo=high
+2026-04-16 14:14:43,828 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.67 | riesgo=medium
+2026-04-16 14:14:44,406 [INFO] [jaywalking] Cruce indebido | conf=0.75 | riesgo=high
+2026-04-16 14:14:44,674 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.66 | riesgo=medium
+2026-04-16 14:14:45,241 [INFO] [jaywalking] Cruce indebido | conf=0.76 | riesgo=high
+2026-04-16 14:14:45,505 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.67 | riesgo=medium
+2026-04-16 14:14:46,065 [INFO] [jaywalking] Cruce indebido | conf=0.75 | riesgo=high
+2026-04-16 14:14:46,330 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.67 | riesgo=medium
+2026-04-16 14:14:46,904 [INFO] [jaywalking] Cruce indebido | conf=0.75 | riesgo=high
+2026-04-16 14:14:47,205 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.68 | riesgo=medium
+2026-04-16 14:14:47,743 [INFO] [jaywalking] Cruce indebido | conf=0.75 | riesgo=high
+2026-04-16 14:14:48,014 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.68 | riesgo=medium
+2026-04-16 14:14:48,555 [INFO] [jaywalking] Cruce indebido | conf=0.76 | riesgo=high
+2026-04-16 14:14:48,877 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.68 | riesgo=medium
+2026-04-16 14:14:49,411 [INFO] [jaywalking] Cruce indebido | conf=0.74 | riesgo=high
+2026-04-16 14:14:49,693 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.65 | riesgo=medium
+2026-04-16 14:14:50,213 [INFO] [jaywalking] Cruce indebido | conf=0.75 | riesgo=high
+2026-04-16 14:14:50,497 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.68 | riesgo=medium
+2026-04-16 14:14:51,045 [INFO] [jaywalking] Cruce indebido | conf=0.76 | riesgo=high
+2026-04-16 14:14:51,321 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.69 | riesgo=medium
+2026-04-16 14:14:51,927 [INFO] [jaywalking] Cruce indebido | conf=0.74 | riesgo=high
+2026-04-16 14:14:52,203 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.69 | riesgo=medium
+2026-04-16 14:14:52,772 [INFO] [jaywalking] Cruce indebido | conf=0.75 | riesgo=high
+2026-04-16 14:14:53,054 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.65 | riesgo=medium
+2026-04-16 14:14:53,598 [INFO] [jaywalking] Cruce indebido | conf=0.76 | riesgo=high
+2026-04-16 14:14:53,867 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.66 | riesgo=medium
+2026-04-16 14:14:54,467 [INFO] [jaywalking] Cruce indebido | conf=0.73 | riesgo=high
+2026-04-16 14:14:54,713 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.66 | riesgo=medium
+2026-04-16 14:14:55,271 [INFO] [jaywalking] Cruce indebido | conf=0.76 | riesgo=high
+2026-04-16 14:14:55,521 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.69 | riesgo=medium
+2026-04-16 14:14:56,076 [INFO] [jaywalking] Cruce indebido | conf=0.76 | riesgo=high
+2026-04-16 14:14:56,375 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.68 | riesgo=medium
+2026-04-16 14:14:56,879 [INFO] [jaywalking] Cruce indebido | conf=0.74 | riesgo=high
+2026-04-16 14:14:57,192 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.68 | riesgo=medium
+2026-04-16 14:14:57,683 [INFO] [jaywalking] Cruce indebido | conf=0.76 | riesgo=high
+2026-04-16 14:14:58,003 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.66 | riesgo=medium
+2026-04-16 14:14:58,516 [INFO] [jaywalking] Cruce indebido | conf=0.77 | riesgo=high
+2026-04-16 14:14:58,823 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.67 | riesgo=medium
+2026-04-16 14:14:59,399 [INFO] [jaywalking] Cruce indebido | conf=0.75 | riesgo=high
+2026-04-16 14:14:59,680 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.68 | riesgo=medium
+2026-04-16 14:15:00,246 [INFO] [jaywalking] Cruce indebido | conf=0.70 | riesgo=high
+2026-04-16 14:15:00,523 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.62 | riesgo=medium
+2026-04-16 14:15:01,216 [INFO] [jaywalking] Cruce indebido | conf=0.51 | riesgo=high
+2026-04-16 14:15:01,300 [INFO] [person_on_roadway] Persona en calzada | conf=0.54 | riesgo=critical
+2026-04-16 14:15:01,301 [INFO] [vehicle_pedestrian_proximity] Vehículo cerca de peatón | conf=0.54 | riesgo=high
+2026-04-16 14:15:01,484 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.57 | riesgo=medium
+2026-04-16 14:15:02,071 [INFO] [jaywalking] Cruce indebido | conf=0.73 | riesgo=high
+2026-04-16 14:15:02,140 [INFO] [person_on_roadway] Persona en calzada | conf=0.65 | riesgo=critical
+2026-04-16 14:15:02,141 [INFO] [vehicle_pedestrian_proximity] Vehículo cerca de peatón | conf=0.65 | riesgo=high
+2026-04-16 14:15:02,332 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.60 | riesgo=medium
+2026-04-16 14:15:02,873 [INFO] [jaywalking] Cruce indebido | conf=0.76 | riesgo=high
+2026-04-16 14:15:02,970 [INFO] [person_on_roadway] Persona en calzada | conf=0.64 | riesgo=critical
+2026-04-16 14:15:02,970 [INFO] [vehicle_pedestrian_proximity] Vehículo cerca de peatón | conf=0.64 | riesgo=high
+2026-04-16 14:15:03,136 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.59 | riesgo=medium
+2026-04-16 14:15:03,700 [INFO] [jaywalking] Cruce indebido | conf=0.63 | riesgo=high
+2026-04-16 14:15:03,796 [INFO] [person_on_roadway] Persona en calzada | conf=0.65 | riesgo=critical
+2026-04-16 14:15:03,990 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.62 | riesgo=medium
+2026-04-16 14:15:04,155 [INFO] [vehicle_pedestrian_proximity] Vehículo cerca de peatón | conf=0.50 | riesgo=high
+2026-04-16 14:15:04,504 [INFO] [jaywalking] Cruce indebido | conf=0.68 | riesgo=high
+2026-04-16 14:15:04,644 [INFO] [person_on_roadway] Persona en calzada | conf=0.73 | riesgo=critical
+2026-04-16 14:15:05,045 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.63 | riesgo=medium
+2026-04-16 14:15:05,090 [INFO] [vehicle_pedestrian_proximity] Vehículo cerca de peatón | conf=0.55 | riesgo=high
+2026-04-16 14:15:05,324 [INFO] [jaywalking] Cruce indebido | conf=0.71 | riesgo=high
+2026-04-16 14:15:05,489 [INFO] [person_on_roadway] Persona en calzada | conf=0.51 | riesgo=critical
+2026-04-16 14:15:05,942 [INFO] [vehicle_pedestrian_proximity] Vehículo cerca de peatón | conf=0.51 | riesgo=high
+2026-04-16 14:15:06,004 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.61 | riesgo=medium
+2026-04-16 14:15:06,164 [INFO] [jaywalking] Cruce indebido | conf=0.71 | riesgo=high
+2026-04-16 14:15:06,305 [INFO] [person_on_roadway] Persona en calzada | conf=0.50 | riesgo=critical
+2026-04-16 14:15:06,478 [INFO] [cyclist_risky] Ciclista conducta riesgosa | conf=0.56 | riesgo=medium
+2026-04-16 14:15:06,852 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.60 | riesgo=medium
+2026-04-16 14:15:07,015 [INFO] [jaywalking] Cruce indebido | conf=0.77 | riesgo=high
+2026-04-16 14:15:07,780 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.58 | riesgo=medium
+2026-04-16 14:15:07,833 [INFO] [jaywalking] Cruce indebido | conf=0.62 | riesgo=high
+2026-04-16 14:15:07,834 [INFO] [person_on_roadway] Persona en calzada | conf=0.52 | riesgo=critical
+2026-04-16 14:15:08,645 [INFO] [jaywalking] Cruce indebido | conf=0.76 | riesgo=high
+2026-04-16 14:15:08,645 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.66 | riesgo=medium
+2026-04-16 14:15:09,492 [INFO] [jaywalking] Cruce indebido | conf=0.63 | riesgo=high
+2026-04-16 14:15:09,493 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.55 | riesgo=medium
+2026-04-16 14:15:10,107 [INFO] [person_on_roadway] Persona en calzada | conf=0.52 | riesgo=critical
+2026-04-16 14:15:10,108 [INFO] [vehicle_pedestrian_proximity] Vehículo cerca de peatón | conf=0.52 | riesgo=high
+2026-04-16 14:15:10,108 [INFO] [motorcycle_no_helmet] Motociclista sin casco | conf=0.52 | riesgo=critical
+2026-04-16 14:15:10,170 [INFO] [cyclist_risky] Ciclista conducta riesgosa | conf=0.70 | riesgo=medium
+2026-04-16 14:15:10,306 [INFO] [jaywalking] Cruce indebido | conf=0.73 | riesgo=high
+2026-04-16 14:15:10,306 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.63 | riesgo=medium
+2026-04-16 14:15:11,115 [INFO] [jaywalking] Cruce indebido | conf=0.72 | riesgo=high
+2026-04-16 14:15:11,116 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.62 | riesgo=medium
+2026-04-16 14:15:11,743 [INFO] [person_on_roadway] Persona en calzada | conf=0.57 | riesgo=critical
+2026-04-16 14:15:11,743 [INFO] [vehicle_pedestrian_proximity] Vehículo cerca de peatón | conf=0.57 | riesgo=high
+2026-04-16 14:15:11,953 [INFO] [jaywalking] Cruce indebido | conf=0.69 | riesgo=high
+2026-04-16 14:15:11,954 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.61 | riesgo=medium
+2026-04-16 14:15:12,626 [INFO] [person_on_roadway] Persona en calzada | conf=0.54 | riesgo=critical
+2026-04-16 14:15:12,746 [INFO] [vehicle_pedestrian_proximity] Vehículo cerca de peatón | conf=0.52 | riesgo=high
+2026-04-16 14:15:12,823 [INFO] [jaywalking] Cruce indebido | conf=0.71 | riesgo=high
+2026-04-16 14:15:12,824 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.57 | riesgo=medium
+2026-04-16 14:15:13,626 [INFO] [jaywalking] Cruce indebido | conf=0.66 | riesgo=high
+2026-04-16 14:15:13,627 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.58 | riesgo=medium
+2026-04-16 14:15:14,431 [INFO] [jaywalking] Cruce indebido | conf=0.65 | riesgo=high
+2026-04-16 14:15:14,432 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.58 | riesgo=medium
+2026-04-16 14:15:15,258 [INFO] [jaywalking] Cruce indebido | conf=0.71 | riesgo=high
+2026-04-16 14:15:15,258 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.60 | riesgo=medium
+2026-04-16 14:15:16,072 [INFO] [jaywalking] Cruce indebido | conf=0.68 | riesgo=high
+2026-04-16 14:15:16,072 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.60 | riesgo=medium
+2026-04-16 14:15:16,899 [INFO] [jaywalking] Cruce indebido | conf=0.62 | riesgo=high
+2026-04-16 14:15:16,899 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.56 | riesgo=medium
+2026-04-16 14:15:17,717 [INFO] [jaywalking] Cruce indebido | conf=0.74 | riesgo=high
+2026-04-16 14:15:17,717 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.59 | riesgo=medium
+2026-04-16 14:15:18,597 [INFO] [jaywalking] Cruce indebido | conf=0.72 | riesgo=high
+2026-04-16 14:15:18,597 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.61 | riesgo=medium
+2026-04-16 14:15:19,472 [INFO] [jaywalking] Cruce indebido | conf=0.68 | riesgo=high
+2026-04-16 14:15:19,473 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.61 | riesgo=medium
+2026-04-16 14:15:20,317 [INFO] [jaywalking] Cruce indebido | conf=0.77 | riesgo=high
+2026-04-16 14:15:20,317 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.64 | riesgo=medium
+2026-04-16 14:15:21,138 [INFO] [jaywalking] Cruce indebido | conf=0.66 | riesgo=high
+2026-04-16 14:15:21,139 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.62 | riesgo=medium
+2026-04-16 14:15:21,952 [INFO] [jaywalking] Cruce indebido | conf=0.72 | riesgo=high
+2026-04-16 14:15:21,952 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.61 | riesgo=medium
+2026-04-16 14:15:22,566 [INFO] [person_on_roadway] Persona en calzada | conf=0.52 | riesgo=critical
+2026-04-16 14:15:22,567 [INFO] [vehicle_pedestrian_proximity] Vehículo cerca de peatón | conf=0.52 | riesgo=high
+2026-04-16 14:15:22,804 [INFO] [jaywalking] Cruce indebido | conf=0.75 | riesgo=high
+2026-04-16 14:15:22,805 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.61 | riesgo=medium
+2026-04-16 14:15:23,620 [INFO] [jaywalking] Cruce indebido | conf=0.71 | riesgo=high
+2026-04-16 14:15:23,621 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.62 | riesgo=medium
+2026-04-16 14:15:24,452 [INFO] [jaywalking] Cruce indebido | conf=0.68 | riesgo=high
+2026-04-16 14:15:24,452 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.61 | riesgo=medium
+2026-04-16 14:15:24,984 [INFO] [person_on_roadway] Persona en calzada | conf=0.51 | riesgo=critical
+2026-04-16 14:15:25,318 [INFO] [jaywalking] Cruce indebido | conf=0.79 | riesgo=high
+2026-04-16 14:15:25,318 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.66 | riesgo=medium
+2026-04-16 14:15:25,319 [INFO] [vehicle_pedestrian_proximity] Vehículo cerca de peatón | conf=0.51 | riesgo=high
+2026-04-16 14:15:25,816 [INFO] [person_on_roadway] Persona en calzada | conf=0.50 | riesgo=critical
+2026-04-16 14:15:26,140 [INFO] [jaywalking] Cruce indebido | conf=0.74 | riesgo=high
+2026-04-16 14:15:26,140 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.59 | riesgo=medium
+2026-04-16 14:15:26,943 [INFO] [jaywalking] Cruce indebido | conf=0.79 | riesgo=high
+2026-04-16 14:15:26,944 [INFO] [person_on_roadway] Persona en calzada | conf=0.55 | riesgo=critical
+2026-04-16 14:15:26,945 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.62 | riesgo=medium
+2026-04-16 14:15:26,945 [INFO] [vehicle_pedestrian_proximity] Vehículo cerca de peatón | conf=0.55 | riesgo=high
+2026-04-16 14:15:27,766 [INFO] [jaywalking] Cruce indebido | conf=0.76 | riesgo=high
+2026-04-16 14:15:27,767 [INFO] [person_on_roadway] Persona en calzada | conf=0.55 | riesgo=critical
+2026-04-16 14:15:27,767 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.64 | riesgo=medium
+2026-04-16 14:15:27,767 [INFO] [vehicle_pedestrian_proximity] Vehículo cerca de peatón | conf=0.52 | riesgo=high
+2026-04-16 14:15:28,616 [INFO] [jaywalking] Cruce indebido | conf=0.72 | riesgo=high
+2026-04-16 14:15:28,616 [INFO] [person_on_roadway] Persona en calzada | conf=0.62 | riesgo=critical
+2026-04-16 14:15:28,616 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.56 | riesgo=medium
+2026-04-16 14:15:28,616 [INFO] [vehicle_pedestrian_proximity] Vehículo cerca de peatón | conf=0.62 | riesgo=high
+2026-04-16 14:15:29,428 [INFO] [jaywalking] Cruce indebido | conf=0.74 | riesgo=high
+2026-04-16 14:15:29,429 [INFO] [person_on_roadway] Persona en calzada | conf=0.67 | riesgo=critical
+2026-04-16 14:15:29,429 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.63 | riesgo=medium
+2026-04-16 14:15:29,430 [INFO] [vehicle_pedestrian_proximity] Vehículo cerca de peatón | conf=0.67 | riesgo=high
+2026-04-16 14:15:30,232 [INFO] [jaywalking] Cruce indebido | conf=0.68 | riesgo=high
+2026-04-16 14:15:30,234 [INFO] [person_on_roadway] Persona en calzada | conf=0.59 | riesgo=critical
+2026-04-16 14:15:30,234 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.64 | riesgo=medium
+2026-04-16 14:15:30,234 [INFO] [vehicle_pedestrian_proximity] Vehículo cerca de peatón | conf=0.59 | riesgo=high
+2026-04-16 14:15:31,048 [INFO] [jaywalking] Cruce indebido | conf=0.73 | riesgo=high
+2026-04-16 14:15:31,048 [INFO] [person_on_roadway] Persona en calzada | conf=0.70 | riesgo=critical
+2026-04-16 14:15:31,049 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.68 | riesgo=medium
+2026-04-16 14:15:31,049 [INFO] [vehicle_pedestrian_proximity] Vehículo cerca de peatón | conf=0.70 | riesgo=high
+2026-04-16 14:15:31,885 [INFO] [jaywalking] Cruce indebido | conf=0.74 | riesgo=high
+2026-04-16 14:15:31,886 [INFO] [person_on_roadway] Persona en calzada | conf=0.54 | riesgo=critical
+2026-04-16 14:15:31,886 [INFO] [vehicle_pedestrian_proximity] Vehículo cerca de peatón | conf=0.56 | riesgo=high
+2026-04-16 14:15:31,942 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.64 | riesgo=medium
+2026-04-16 14:15:32,698 [INFO] [jaywalking] Cruce indebido | conf=0.66 | riesgo=high
+2026-04-16 14:15:32,699 [INFO] [person_on_roadway] Persona en calzada | conf=0.53 | riesgo=critical
+2026-04-16 14:15:32,699 [INFO] [vehicle_pedestrian_proximity] Vehículo cerca de peatón | conf=0.53 | riesgo=high
+2026-04-16 14:15:32,752 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.64 | riesgo=medium
+2026-04-16 14:15:33,519 [INFO] [jaywalking] Cruce indebido | conf=0.76 | riesgo=high
+2026-04-16 14:15:33,581 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.62 | riesgo=medium
+2026-04-16 14:15:34,294 [INFO] [person_on_roadway] Persona en calzada | conf=0.60 | riesgo=critical
+2026-04-16 14:15:34,295 [INFO] [vehicle_pedestrian_proximity] Vehículo cerca de peatón | conf=0.60 | riesgo=high
+2026-04-16 14:15:34,363 [INFO] [jaywalking] Cruce indebido | conf=0.71 | riesgo=high
+2026-04-16 14:15:34,452 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.62 | riesgo=medium
+2026-04-16 14:15:35,138 [INFO] [person_on_roadway] Persona en calzada | conf=0.58 | riesgo=critical
+2026-04-16 14:15:35,138 [INFO] [vehicle_pedestrian_proximity] Vehículo cerca de peatón | conf=0.58 | riesgo=high
+2026-04-16 14:15:35,231 [INFO] [jaywalking] Cruce indebido | conf=0.62 | riesgo=high
+2026-04-16 14:15:35,320 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.60 | riesgo=medium
+2026-04-16 14:15:35,961 [INFO] [person_on_roadway] Persona en calzada | conf=0.53 | riesgo=critical
+2026-04-16 14:15:35,962 [INFO] [vehicle_pedestrian_proximity] Vehículo cerca de peatón | conf=0.53 | riesgo=high
+2026-04-16 14:15:36,065 [INFO] [jaywalking] Cruce indebido | conf=0.69 | riesgo=high
+2026-04-16 14:15:36,152 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.59 | riesgo=medium
+2026-04-16 14:15:36,829 [INFO] [person_on_roadway] Persona en calzada | conf=0.58 | riesgo=critical
+2026-04-16 14:15:36,830 [INFO] [vehicle_pedestrian_proximity] Vehículo cerca de peatón | conf=0.58 | riesgo=high
+2026-04-16 14:15:36,878 [INFO] [jaywalking] Cruce indebido | conf=0.63 | riesgo=high
+2026-04-16 14:15:37,013 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.59 | riesgo=medium
+2026-04-16 14:15:37,664 [INFO] [person_on_roadway] Persona en calzada | conf=0.74 | riesgo=critical
+2026-04-16 14:15:37,665 [INFO] [vehicle_pedestrian_proximity] Vehículo cerca de peatón | conf=0.74 | riesgo=high
+2026-04-16 14:15:37,738 [INFO] [jaywalking] Cruce indebido | conf=0.70 | riesgo=high
+2026-04-16 14:15:37,825 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.59 | riesgo=medium
+2026-04-16 14:15:38,601 [INFO] [jaywalking] Cruce indebido | conf=0.64 | riesgo=high
+2026-04-16 14:15:38,668 [INFO] [person_on_roadway] Persona en calzada | conf=0.51 | riesgo=critical
+2026-04-16 14:15:38,668 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.57 | riesgo=medium
+2026-04-16 14:15:38,716 [INFO] [vehicle_pedestrian_proximity] Vehículo cerca de peatón | conf=0.70 | riesgo=high
+2026-04-16 14:15:39,444 [INFO] [jaywalking] Cruce indebido | conf=0.70 | riesgo=high
+2026-04-16 14:15:39,522 [INFO] [person_on_roadway] Persona en calzada | conf=0.61 | riesgo=critical
+2026-04-16 14:15:39,523 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.65 | riesgo=medium
+2026-04-16 14:15:39,523 [INFO] [vehicle_pedestrian_proximity] Vehículo cerca de peatón | conf=0.61 | riesgo=high
+2026-04-16 14:15:39,968 [INFO] [motorcycle_no_helmet] Motociclista sin casco | conf=0.51 | riesgo=critical
+2026-04-16 14:15:40,268 [INFO] [jaywalking] Cruce indebido | conf=0.75 | riesgo=high
+2026-04-16 14:15:40,322 [INFO] [person_on_roadway] Persona en calzada | conf=0.59 | riesgo=critical
+2026-04-16 14:15:40,323 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.75 | riesgo=medium
+2026-04-16 14:15:40,323 [INFO] [vehicle_pedestrian_proximity] Vehículo cerca de peatón | conf=0.59 | riesgo=high
+2026-04-16 14:15:41,126 [INFO] [jaywalking] Cruce indebido | conf=0.74 | riesgo=high
+2026-04-16 14:15:41,126 [INFO] [person_on_roadway] Persona en calzada | conf=0.61 | riesgo=critical
+2026-04-16 14:15:41,127 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.67 | riesgo=medium
+2026-04-16 14:15:41,127 [INFO] [vehicle_pedestrian_proximity] Vehículo cerca de peatón | conf=0.61 | riesgo=high
+2026-04-16 14:15:41,942 [INFO] [jaywalking] Cruce indebido | conf=0.66 | riesgo=high
+2026-04-16 14:15:41,942 [INFO] [person_on_roadway] Persona en calzada | conf=0.65 | riesgo=critical
+2026-04-16 14:15:41,942 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.64 | riesgo=medium
+2026-04-16 14:15:41,943 [INFO] [vehicle_pedestrian_proximity] Vehículo cerca de peatón | conf=0.65 | riesgo=high
+2026-04-16 14:15:42,756 [INFO] [jaywalking] Cruce indebido | conf=0.75 | riesgo=high
+2026-04-16 14:15:42,757 [INFO] [person_on_roadway] Persona en calzada | conf=0.60 | riesgo=critical
+2026-04-16 14:15:42,757 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.61 | riesgo=medium
+2026-04-16 14:15:42,757 [INFO] [vehicle_pedestrian_proximity] Vehículo cerca de peatón | conf=0.60 | riesgo=high
+2026-04-16 14:15:43,593 [INFO] [jaywalking] Cruce indebido | conf=0.73 | riesgo=high
+2026-04-16 14:15:43,593 [INFO] [person_on_roadway] Persona en calzada | conf=0.69 | riesgo=critical
+2026-04-16 14:15:43,594 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.64 | riesgo=medium
+2026-04-16 14:15:43,594 [INFO] [vehicle_pedestrian_proximity] Vehículo cerca de peatón | conf=0.69 | riesgo=high
+2026-04-16 14:15:44,340 [INFO] [motorcycle_no_helmet] Motociclista sin casco | conf=0.52 | riesgo=critical
+2026-04-16 14:15:44,401 [INFO] [jaywalking] Cruce indebido | conf=0.76 | riesgo=high
+2026-04-16 14:15:44,401 [INFO] [person_on_roadway] Persona en calzada | conf=0.51 | riesgo=critical
+2026-04-16 14:15:44,401 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.71 | riesgo=medium
+2026-04-16 14:15:44,402 [INFO] [vehicle_pedestrian_proximity] Vehículo cerca de peatón | conf=0.51 | riesgo=high
+2026-04-16 14:15:45,237 [INFO] [jaywalking] Cruce indebido | conf=0.73 | riesgo=high
+2026-04-16 14:15:45,237 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.62 | riesgo=medium
+2026-04-16 14:15:45,773 [INFO] [person_on_roadway] Persona en calzada | conf=0.50 | riesgo=critical
+2026-04-16 14:15:45,774 [INFO] [vehicle_pedestrian_proximity] Vehículo cerca de peatón | conf=0.50 | riesgo=high
+2026-04-16 14:15:46,114 [INFO] [jaywalking] Cruce indebido | conf=0.72 | riesgo=high
+2026-04-16 14:15:46,115 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.63 | riesgo=medium
+2026-04-16 14:15:46,594 [INFO] [person_on_roadway] Persona en calzada | conf=0.65 | riesgo=critical
+2026-04-16 14:15:46,595 [INFO] [vehicle_pedestrian_proximity] Vehículo cerca de peatón | conf=0.65 | riesgo=high
+2026-04-16 14:15:46,939 [INFO] [jaywalking] Cruce indebido | conf=0.73 | riesgo=high
+2026-04-16 14:15:46,939 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.66 | riesgo=medium
+2026-04-16 14:15:47,424 [INFO] [person_on_roadway] Persona en calzada | conf=0.56 | riesgo=critical
+2026-04-16 14:15:47,425 [INFO] [vehicle_pedestrian_proximity] Vehículo cerca de peatón | conf=0.56 | riesgo=high
+2026-04-16 14:15:47,815 [INFO] [jaywalking] Cruce indebido | conf=0.69 | riesgo=high
+2026-04-16 14:15:47,816 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.61 | riesgo=medium
+2026-04-16 14:15:48,314 [INFO] [person_on_roadway] Persona en calzada | conf=0.56 | riesgo=critical
+2026-04-16 14:15:48,315 [INFO] [vehicle_pedestrian_proximity] Vehículo cerca de peatón | conf=0.56 | riesgo=high
+2026-04-16 14:15:48,629 [INFO] [jaywalking] Cruce indebido | conf=0.66 | riesgo=high
+2026-04-16 14:15:48,630 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.57 | riesgo=medium
+2026-04-16 14:15:49,144 [INFO] [person_on_roadway] Persona en calzada | conf=0.65 | riesgo=critical
+2026-04-16 14:15:49,145 [INFO] [vehicle_pedestrian_proximity] Vehículo cerca de peatón | conf=0.60 | riesgo=high
+2026-04-16 14:15:49,449 [INFO] [jaywalking] Cruce indebido | conf=0.69 | riesgo=high
+2026-04-16 14:15:49,450 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.61 | riesgo=medium
+2026-04-16 14:15:49,979 [INFO] [person_on_roadway] Persona en calzada | conf=0.68 | riesgo=critical
+2026-04-16 14:15:49,980 [INFO] [vehicle_pedestrian_proximity] Vehículo cerca de peatón | conf=0.68 | riesgo=high
+2026-04-16 14:15:50,314 [INFO] [jaywalking] Cruce indebido | conf=0.70 | riesgo=high
+2026-04-16 14:15:50,315 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.60 | riesgo=medium
+2026-04-16 14:15:50,852 [INFO] [person_on_roadway] Persona en calzada | conf=0.53 | riesgo=critical
+2026-04-16 14:15:50,852 [INFO] [vehicle_pedestrian_proximity] Vehículo cerca de peatón | conf=0.53 | riesgo=high
+2026-04-16 14:15:51,196 [INFO] [jaywalking] Cruce indebido | conf=0.77 | riesgo=high
+2026-04-16 14:15:51,196 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.64 | riesgo=medium
+2026-04-16 14:15:51,660 [INFO] [person_on_roadway] Persona en calzada | conf=0.60 | riesgo=critical
+2026-04-16 14:15:51,661 [INFO] [vehicle_pedestrian_proximity] Vehículo cerca de peatón | conf=0.60 | riesgo=high
+2026-04-16 14:15:52,055 [INFO] [jaywalking] Cruce indebido | conf=0.68 | riesgo=high
+2026-04-16 14:15:52,056 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.62 | riesgo=medium
+2026-04-16 14:15:52,536 [INFO] [person_on_roadway] Persona en calzada | conf=0.58 | riesgo=critical
+2026-04-16 14:15:52,537 [INFO] [vehicle_pedestrian_proximity] Vehículo cerca de peatón | conf=0.54 | riesgo=high
+2026-04-16 14:15:52,880 [INFO] [jaywalking] Cruce indebido | conf=0.75 | riesgo=high
+2026-04-16 14:15:52,880 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.61 | riesgo=medium
+2026-04-16 14:15:53,689 [INFO] [jaywalking] Cruce indebido | conf=0.70 | riesgo=high
+2026-04-16 14:15:53,689 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.62 | riesgo=medium
+2026-04-16 14:15:53,980 [INFO] [person_on_roadway] Persona en calzada | conf=0.64 | riesgo=critical
+2026-04-16 14:15:53,981 [INFO] [vehicle_pedestrian_proximity] Vehículo cerca de peatón | conf=0.63 | riesgo=high
+2026-04-16 14:15:54,563 [INFO] [jaywalking] Cruce indebido | conf=0.73 | riesgo=high
+2026-04-16 14:15:54,564 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.60 | riesgo=medium
+2026-04-16 14:15:54,802 [INFO] [person_on_roadway] Persona en calzada | conf=0.57 | riesgo=critical
+2026-04-16 14:15:54,802 [INFO] [vehicle_pedestrian_proximity] Vehículo cerca de peatón | conf=0.57 | riesgo=high
+2026-04-16 14:15:55,446 [INFO] [jaywalking] Cruce indebido | conf=0.75 | riesgo=high
+2026-04-16 14:15:55,595 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.58 | riesgo=medium
+2026-04-16 14:15:55,720 [INFO] [person_on_roadway] Persona en calzada | conf=0.55 | riesgo=critical
+2026-04-16 14:15:55,721 [INFO] [vehicle_pedestrian_proximity] Vehículo cerca de peatón | conf=0.55 | riesgo=high
+2026-04-16 14:15:56,317 [INFO] [jaywalking] Cruce indebido | conf=0.53 | riesgo=high
+2026-04-16 14:15:57,595 [INFO] [jaywalking] Cruce indebido | conf=0.54 | riesgo=high
+2026-04-16 14:15:57,596 [INFO] [person_on_roadway] Persona en calzada | conf=0.54 | riesgo=critical
+2026-04-16 14:15:57,596 [INFO] [vehicle_pedestrian_proximity] Vehículo cerca de peatón | conf=0.54 | riesgo=high
+2026-04-16 14:16:01,134 [INFO] [jaywalking] Cruce indebido | conf=0.63 | riesgo=high
+2026-04-16 14:16:01,135 [INFO] [person_on_roadway] Persona en calzada | conf=0.60 | riesgo=critical
+2026-04-16 14:16:01,782 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.58 | riesgo=medium
+2026-04-16 14:16:01,983 [INFO] [jaywalking] Cruce indebido | conf=0.65 | riesgo=high
+2026-04-16 14:16:02,055 [INFO] [person_on_roadway] Persona en calzada | conf=0.54 | riesgo=critical
+2026-04-16 14:16:02,055 [INFO] [vehicle_pedestrian_proximity] Vehículo cerca de peatón | conf=0.54 | riesgo=high
+2026-04-16 14:16:02,790 [INFO] [jaywalking] Cruce indebido | conf=0.68 | riesgo=high
+2026-04-16 14:16:03,257 [INFO] [person_on_roadway] Persona en calzada | conf=0.58 | riesgo=critical
+2026-04-16 14:16:03,411 [INFO] [vehicle_pedestrian_proximity] Vehículo cerca de peatón | conf=0.58 | riesgo=high
+2026-04-16 14:16:03,617 [INFO] [jaywalking] Cruce indebido | conf=0.59 | riesgo=high
+2026-04-16 14:16:04,430 [INFO] [jaywalking] Cruce indebido | conf=0.67 | riesgo=high
+2026-04-16 14:16:04,614 [INFO] [person_on_roadway] Persona en calzada | conf=0.52 | riesgo=critical
+2026-04-16 14:16:04,614 [INFO] [vehicle_pedestrian_proximity] Vehículo cerca de peatón | conf=0.52 | riesgo=high
+2026-04-16 14:16:04,874 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.56 | riesgo=medium
+2026-04-16 14:16:05,273 [INFO] [jaywalking] Cruce indebido | conf=0.52 | riesgo=high
+2026-04-16 14:16:05,744 [INFO] [person_on_roadway] Persona en calzada | conf=0.51 | riesgo=critical
+2026-04-16 14:16:06,147 [INFO] [jaywalking] Cruce indebido | conf=0.53 | riesgo=high
+2026-04-16 14:16:06,425 [INFO] [vehicle_pedestrian_proximity] Vehículo cerca de peatón | conf=0.53 | riesgo=high
+2026-04-16 14:16:06,562 [INFO] [person_on_roadway] Persona en calzada | conf=0.56 | riesgo=critical
+2026-04-16 14:16:06,985 [INFO] [jaywalking] Cruce indebido | conf=0.58 | riesgo=high
+2026-04-16 14:16:07,430 [INFO] [person_on_roadway] Persona en calzada | conf=0.53 | riesgo=critical
+2026-04-16 14:16:07,431 [INFO] [vehicle_pedestrian_proximity] Vehículo cerca de peatón | conf=0.51 | riesgo=high
+2026-04-16 14:16:07,791 [INFO] [jaywalking] Cruce indebido | conf=0.56 | riesgo=high
+2026-04-16 14:16:08,238 [INFO] [person_on_roadway] Persona en calzada | conf=0.55 | riesgo=critical
+2026-04-16 14:16:08,358 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.57 | riesgo=medium
+2026-04-16 14:16:08,650 [INFO] [jaywalking] Cruce indebido | conf=0.58 | riesgo=high
+2026-04-16 14:16:09,002 [INFO] [vehicle_pedestrian_proximity] Vehículo cerca de peatón | conf=0.54 | riesgo=high
+2026-04-16 14:16:09,079 [INFO] [person_on_roadway] Persona en calzada | conf=0.52 | riesgo=critical
+2026-04-16 14:16:09,208 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.55 | riesgo=medium
+2026-04-16 14:16:09,489 [INFO] [jaywalking] Cruce indebido | conf=0.65 | riesgo=high
+2026-04-16 14:16:09,855 [INFO] [vehicle_pedestrian_proximity] Vehículo cerca de peatón | conf=0.59 | riesgo=high
+2026-04-16 14:16:09,924 [INFO] [person_on_roadway] Persona en calzada | conf=0.53 | riesgo=critical
+2026-04-16 14:16:10,062 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.59 | riesgo=medium
+2026-04-16 14:16:10,354 [INFO] [jaywalking] Cruce indebido | conf=0.68 | riesgo=high
+2026-04-16 14:16:10,682 [INFO] [vehicle_pedestrian_proximity] Vehículo cerca de peatón | conf=0.64 | riesgo=high
+2026-04-16 14:16:10,758 [INFO] [person_on_roadway] Persona en calzada | conf=0.60 | riesgo=critical
+2026-04-16 14:16:10,943 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.63 | riesgo=medium
+2026-04-16 14:16:11,167 [INFO] [jaywalking] Cruce indebido | conf=0.72 | riesgo=high
+2026-04-16 14:16:11,551 [INFO] [vehicle_pedestrian_proximity] Vehículo cerca de peatón | conf=0.54 | riesgo=high
+2026-04-16 14:16:11,598 [INFO] [person_on_roadway] Persona en calzada | conf=0.61 | riesgo=critical
+2026-04-16 14:16:11,790 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.65 | riesgo=medium
+2026-04-16 14:16:11,992 [INFO] [jaywalking] Cruce indebido | conf=0.71 | riesgo=high
+2026-04-16 14:16:12,417 [INFO] [person_on_roadway] Persona en calzada | conf=0.60 | riesgo=critical
+2026-04-16 14:16:12,417 [INFO] [vehicle_pedestrian_proximity] Vehículo cerca de peatón | conf=0.60 | riesgo=high
+2026-04-16 14:16:12,615 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.61 | riesgo=medium
+2026-04-16 14:16:12,840 [INFO] [jaywalking] Cruce indebido | conf=0.72 | riesgo=high
+2026-04-16 14:16:13,271 [INFO] [person_on_roadway] Persona en calzada | conf=0.62 | riesgo=critical
+2026-04-16 14:16:13,271 [INFO] [vehicle_pedestrian_proximity] Vehículo cerca de peatón | conf=0.62 | riesgo=high
+2026-04-16 14:16:13,445 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.59 | riesgo=medium
+2026-04-16 14:16:13,645 [INFO] [jaywalking] Cruce indebido | conf=0.66 | riesgo=high
+2026-04-16 14:16:14,248 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.57 | riesgo=medium
+2026-04-16 14:16:14,327 [INFO] [person_on_roadway] Persona en calzada | conf=0.51 | riesgo=critical
+2026-04-16 14:16:14,327 [INFO] [vehicle_pedestrian_proximity] Vehículo cerca de peatón | conf=0.51 | riesgo=high
+2026-04-16 14:16:14,514 [INFO] [jaywalking] Cruce indebido | conf=0.64 | riesgo=high
+2026-04-16 14:16:15,068 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.64 | riesgo=medium
+2026-04-16 14:16:15,392 [INFO] [jaywalking] Cruce indebido | conf=0.70 | riesgo=high
+2026-04-16 14:16:15,956 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.59 | riesgo=medium
+2026-04-16 14:16:16,207 [INFO] [jaywalking] Cruce indebido | conf=0.70 | riesgo=high
+2026-04-16 14:16:16,822 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.60 | riesgo=medium
+2026-04-16 14:16:16,875 [INFO] [person_on_roadway] Persona en calzada | conf=0.52 | riesgo=critical
+2026-04-16 14:16:16,877 [INFO] [vehicle_pedestrian_proximity] Vehículo cerca de peatón | conf=0.52 | riesgo=high
+2026-04-16 14:16:17,063 [INFO] [jaywalking] Cruce indebido | conf=0.68 | riesgo=high
+2026-04-16 14:16:17,664 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.62 | riesgo=medium
+2026-04-16 14:16:17,728 [INFO] [person_on_roadway] Persona en calzada | conf=0.50 | riesgo=critical
+2026-04-16 14:16:17,729 [INFO] [vehicle_pedestrian_proximity] Vehículo cerca de peatón | conf=0.50 | riesgo=high
+2026-04-16 14:16:17,893 [INFO] [jaywalking] Cruce indebido | conf=0.68 | riesgo=high
+2026-04-16 14:16:18,547 [INFO] [person_on_roadway] Persona en calzada | conf=0.60 | riesgo=critical
+2026-04-16 14:16:18,547 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.59 | riesgo=medium
+2026-04-16 14:16:18,547 [INFO] [vehicle_pedestrian_proximity] Vehículo cerca de peatón | conf=0.60 | riesgo=high
+2026-04-16 14:16:18,774 [INFO] [jaywalking] Cruce indebido | conf=0.72 | riesgo=high
+2026-04-16 14:16:19,409 [INFO] [person_on_roadway] Persona en calzada | conf=0.60 | riesgo=critical
+2026-04-16 14:16:19,409 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.64 | riesgo=medium
+2026-04-16 14:16:19,410 [INFO] [vehicle_pedestrian_proximity] Vehículo cerca de peatón | conf=0.60 | riesgo=high
+2026-04-16 14:16:19,597 [INFO] [jaywalking] Cruce indebido | conf=0.80 | riesgo=high
+2026-04-16 14:16:20,266 [INFO] [person_on_roadway] Persona en calzada | conf=0.62 | riesgo=critical
+2026-04-16 14:16:20,267 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.64 | riesgo=medium
+2026-04-16 14:16:20,267 [INFO] [vehicle_pedestrian_proximity] Vehículo cerca de peatón | conf=0.62 | riesgo=high
+2026-04-16 14:16:20,406 [INFO] [jaywalking] Cruce indebido | conf=0.78 | riesgo=high
+2026-04-16 14:16:21,130 [INFO] [person_on_roadway] Persona en calzada | conf=0.60 | riesgo=critical
+2026-04-16 14:16:21,131 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.66 | riesgo=medium
+2026-04-16 14:16:21,131 [INFO] [vehicle_pedestrian_proximity] Vehículo cerca de peatón | conf=0.60 | riesgo=high
+2026-04-16 14:16:21,210 [INFO] [jaywalking] Cruce indebido | conf=0.72 | riesgo=high
+2026-04-16 14:16:21,610 [INFO] [cyclist_risky] Ciclista conducta riesgosa | conf=0.52 | riesgo=medium
+2026-04-16 14:16:22,020 [INFO] [jaywalking] Cruce indebido | conf=0.72 | riesgo=high
+2026-04-16 14:16:22,021 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.61 | riesgo=medium
+2026-04-16 14:16:22,864 [INFO] [jaywalking] Cruce indebido | conf=0.71 | riesgo=high
+2026-04-16 14:16:22,865 [INFO] [person_on_roadway] Persona en calzada | conf=0.58 | riesgo=critical
+2026-04-16 14:16:22,865 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.62 | riesgo=medium
+2026-04-16 14:16:22,865 [INFO] [vehicle_pedestrian_proximity] Vehículo cerca de peatón | conf=0.58 | riesgo=high
+2026-04-16 14:16:23,682 [INFO] [jaywalking] Cruce indebido | conf=0.69 | riesgo=high
+2026-04-16 14:16:23,683 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.56 | riesgo=medium
+2026-04-16 14:16:23,990 [INFO] [person_on_roadway] Persona en calzada | conf=0.50 | riesgo=critical
+2026-04-16 14:16:23,990 [INFO] [vehicle_pedestrian_proximity] Vehículo cerca de peatón | conf=0.50 | riesgo=high
+2026-04-16 14:16:24,539 [INFO] [jaywalking] Cruce indebido | conf=0.70 | riesgo=high
+2026-04-16 14:16:24,539 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.60 | riesgo=medium
+2026-04-16 14:16:24,924 [INFO] [person_on_roadway] Persona en calzada | conf=0.54 | riesgo=critical
+2026-04-16 14:16:24,925 [INFO] [vehicle_pedestrian_proximity] Vehículo cerca de peatón | conf=0.54 | riesgo=high
+2026-04-16 14:16:25,383 [INFO] [jaywalking] Cruce indebido | conf=0.81 | riesgo=high
+2026-04-16 14:16:25,383 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.59 | riesgo=medium
+2026-04-16 14:16:25,786 [INFO] [person_on_roadway] Persona en calzada | conf=0.54 | riesgo=critical
+2026-04-16 14:16:25,786 [INFO] [vehicle_pedestrian_proximity] Vehículo cerca de peatón | conf=0.54 | riesgo=high
+2026-04-16 14:16:26,244 [INFO] [jaywalking] Cruce indebido | conf=0.77 | riesgo=high
+2026-04-16 14:16:26,245 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.66 | riesgo=medium
+2026-04-16 14:16:26,619 [INFO] [person_on_roadway] Persona en calzada | conf=0.61 | riesgo=critical
+2026-04-16 14:16:26,620 [INFO] [vehicle_pedestrian_proximity] Vehículo cerca de peatón | conf=0.61 | riesgo=high
+2026-04-16 14:16:27,047 [INFO] [jaywalking] Cruce indebido | conf=0.73 | riesgo=high
+2026-04-16 14:16:27,048 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.62 | riesgo=medium
+2026-04-16 14:16:27,437 [INFO] [person_on_roadway] Persona en calzada | conf=0.58 | riesgo=critical
+2026-04-16 14:16:27,438 [INFO] [vehicle_pedestrian_proximity] Vehículo cerca de peatón | conf=0.58 | riesgo=high
+2026-04-16 14:16:27,877 [INFO] [jaywalking] Cruce indebido | conf=0.65 | riesgo=high
+2026-04-16 14:16:27,878 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.61 | riesgo=medium
+2026-04-16 14:16:28,250 [INFO] [person_on_roadway] Persona en calzada | conf=0.60 | riesgo=critical
+2026-04-16 14:16:28,251 [INFO] [vehicle_pedestrian_proximity] Vehículo cerca de peatón | conf=0.60 | riesgo=high
+2026-04-16 14:16:28,722 [INFO] [jaywalking] Cruce indebido | conf=0.71 | riesgo=high
+2026-04-16 14:16:28,723 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.65 | riesgo=medium
+2026-04-16 14:16:29,084 [INFO] [person_on_roadway] Persona en calzada | conf=0.51 | riesgo=critical
+2026-04-16 14:16:29,085 [INFO] [vehicle_pedestrian_proximity] Vehículo cerca de peatón | conf=0.53 | riesgo=high
+2026-04-16 14:16:29,565 [INFO] [jaywalking] Cruce indebido | conf=0.66 | riesgo=high
+2026-04-16 14:16:29,566 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.57 | riesgo=medium
+2026-04-16 14:16:30,001 [INFO] [person_on_roadway] Persona en calzada | conf=0.54 | riesgo=critical
+2026-04-16 14:16:30,002 [INFO] [vehicle_pedestrian_proximity] Vehículo cerca de peatón | conf=0.54 | riesgo=high
+2026-04-16 14:16:30,374 [INFO] [jaywalking] Cruce indebido | conf=0.71 | riesgo=high
+2026-04-16 14:16:30,375 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.64 | riesgo=medium
+2026-04-16 14:16:30,893 [INFO] [person_on_roadway] Persona en calzada | conf=0.53 | riesgo=critical
+2026-04-16 14:16:30,893 [INFO] [vehicle_pedestrian_proximity] Vehículo cerca de peatón | conf=0.53 | riesgo=high
+2026-04-16 14:16:31,224 [INFO] [jaywalking] Cruce indebido | conf=0.66 | riesgo=high
+2026-04-16 14:16:31,225 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.59 | riesgo=medium
+2026-04-16 14:16:32,077 [INFO] [jaywalking] Cruce indebido | conf=0.68 | riesgo=high
+2026-04-16 14:16:32,078 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.61 | riesgo=medium
+2026-04-16 14:16:32,668 [INFO] [person_on_roadway] Persona en calzada | conf=0.51 | riesgo=critical
+2026-04-16 14:16:32,669 [INFO] [vehicle_pedestrian_proximity] Vehículo cerca de peatón | conf=0.51 | riesgo=high
+2026-04-16 14:16:32,931 [INFO] [jaywalking] Cruce indebido | conf=0.77 | riesgo=high
+2026-04-16 14:16:32,931 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.60 | riesgo=medium
+2026-04-16 14:16:33,762 [INFO] [jaywalking] Cruce indebido | conf=0.68 | riesgo=high
+2026-04-16 14:16:33,763 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.59 | riesgo=medium
+2026-04-16 14:16:34,091 [INFO] [person_on_roadway] Persona en calzada | conf=0.52 | riesgo=critical
+2026-04-16 14:16:34,091 [INFO] [vehicle_pedestrian_proximity] Vehículo cerca de peatón | conf=0.52 | riesgo=high
+2026-04-16 14:16:34,622 [INFO] [jaywalking] Cruce indebido | conf=0.66 | riesgo=high
+2026-04-16 14:16:34,622 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.61 | riesgo=medium
+2026-04-16 14:16:35,452 [INFO] [jaywalking] Cruce indebido | conf=0.69 | riesgo=high
+2026-04-16 14:16:35,454 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.60 | riesgo=medium
+2026-04-16 14:16:36,260 [INFO] [jaywalking] Cruce indebido | conf=0.66 | riesgo=high
+2026-04-16 14:16:36,261 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.60 | riesgo=medium
+2026-04-16 14:16:36,331 [INFO] [person_on_roadway] Persona en calzada | conf=0.51 | riesgo=critical
+2026-04-16 14:16:36,332 [INFO] [vehicle_pedestrian_proximity] Vehículo cerca de peatón | conf=0.51 | riesgo=high
+2026-04-16 14:16:37,069 [INFO] [jaywalking] Cruce indebido | conf=0.65 | riesgo=high
+2026-04-16 14:16:37,069 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.59 | riesgo=medium
+2026-04-16 14:16:37,898 [INFO] [jaywalking] Cruce indebido | conf=0.75 | riesgo=high
+2026-04-16 14:16:37,899 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.71 | riesgo=medium
+2026-04-16 14:16:38,756 [INFO] [jaywalking] Cruce indebido | conf=0.74 | riesgo=high
+2026-04-16 14:16:38,757 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.71 | riesgo=medium
+2026-04-16 14:16:39,628 [INFO] [jaywalking] Cruce indebido | conf=0.77 | riesgo=high
+2026-04-16 14:16:39,629 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.69 | riesgo=medium
+2026-04-16 14:16:40,457 [INFO] [jaywalking] Cruce indebido | conf=0.77 | riesgo=high
+2026-04-16 14:16:40,458 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.70 | riesgo=medium
+2026-04-16 14:16:41,314 [INFO] [jaywalking] Cruce indebido | conf=0.76 | riesgo=high
+2026-04-16 14:16:41,315 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.71 | riesgo=medium
+2026-04-16 14:16:42,114 [INFO] [jaywalking] Cruce indebido | conf=0.77 | riesgo=high
+2026-04-16 14:16:42,200 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.72 | riesgo=medium
+2026-04-16 14:16:42,927 [INFO] [jaywalking] Cruce indebido | conf=0.76 | riesgo=high
+2026-04-16 14:16:43,058 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.68 | riesgo=medium
+2026-04-16 14:16:43,751 [INFO] [jaywalking] Cruce indebido | conf=0.75 | riesgo=high
+2026-04-16 14:16:43,896 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.73 | riesgo=medium
+2026-04-16 14:16:44,634 [INFO] [jaywalking] Cruce indebido | conf=0.76 | riesgo=high
+2026-04-16 14:16:44,704 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.73 | riesgo=medium
+2026-04-16 14:16:45,495 [INFO] [jaywalking] Cruce indebido | conf=0.76 | riesgo=high
+2026-04-16 14:16:45,685 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.73 | riesgo=medium
+2026-04-16 14:16:46,347 [INFO] [jaywalking] Cruce indebido | conf=0.76 | riesgo=high
+2026-04-16 14:16:46,494 [INFO] [crowd_risk_zone] Aglomeración en zona de riesgo | conf=0.73 | riesgo=medium
+2026-04-16 14:16:46,993 [INFO] Interrumpido por el usuario.
+2026-04-16 14:16:47,735 [INFO] Sesión cerrada: 567b2e56-84ea-4c6f-a9b7-94c1808b2557 (259s)
+2026-04-16 14:16:47,736 [INFO] Sesión terminada. Total detecciones: 628 | Duración: 259s

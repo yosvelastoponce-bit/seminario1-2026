@@ -1,0 +1,8 @@
+2026-04-16 13:42:03,820 [INFO] Inicializando Traffic Risk Detector…
+2026-04-16 13:42:03,821 [INFO] Supabase client inicializado → https://vvsbwpjxwdpzuepwccug.supabase.co
+2026-04-16 13:42:04,939 [WARNING] Error Supabase POST [monitoring_sessions]: HTTP Error 401: Unauthorized
+2026-04-16 13:42:04,941 [ERROR] No se pudo crear la sesión en Supabase
+2026-04-16 13:42:58,102 [INFO] Inicializando Traffic Risk Detector…
+2026-04-16 13:42:58,103 [INFO] Supabase client inicializado → https://vvsbwpjxwdpzuepwccug.supabase.co
+2026-04-16 13:42:58,796 [WARNING] Error Supabase POST [monitoring_sessions]: HTTP Error 401: Unauthorized
+2026-04-16 13:42:58,800 [ERROR] No se pudo crear la sesión en Supabase
