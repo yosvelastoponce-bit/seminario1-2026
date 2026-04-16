@@ -1,19 +1,52 @@
-# Entorno virtual
-venv/
+# # Entorno virtual
+# venv/
 # env/
 
-# Python
-# __pycache__/
-# *.pyc
+# # Python
+# # __pycache__/
+# # *.pyc
 
-# Modelos
-# model/
-*.h5
+# # Modelos
+# # model/
+# *.h5
 
-# Archivos temporales
+# # Archivos temporales
+# *.log
+# *.tmp
+
+# # Sistema
+# .DS_Store
+# Thumbs.db
+
+# ============ ENTORNOS VIRTUALES ============
+venv/
+env/
+.venv/
+*.pyc
+__pycache__/
+
+# ============ ARCHIVOS DE LOG Y DATOS ============
 *.log
-*.tmp
+*.csv
+*.json
+detection_images/
+frames/
+dashboard_images/
 
-# Sistema
+# ============ IDE Y SISTEMA ============
+.idea/
+.vscode/
+*.swp
+*.swo
 .DS_Store
 Thumbs.db
+
+# ============ SECRETOS ============
+.env
+*.key
+*.pem
+
+# ============ BUILD ============
+build/
+dist/
+*.egg-info/
