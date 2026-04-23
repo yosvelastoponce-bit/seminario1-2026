@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AgroClima — Detector de Clima</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Mono:wght@300;400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet"/>
+
+  <!-- TensorFlow + Teachable Machine -->
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@latest/dist/teachablemachine-image.min.js"></script>
+
+  <!-- Supabase -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    :root {
+      --forest:   #1a2e1a;
+      --moss:     #2d4a2d;
+      --fern:     #4a7c59;
+      --leaf:     #7db87d;
+      --mist:     #c8dfc8;
+      --sky:      #d4eae4;
+      --amber:    #e8a040;
+      --clay:     #c47a3a;
+      --cream:    #f5f0e8;
+      --fog:      rgba(255,255,255,0.06);
+      --panel-bg: rgba(20,38,20,0.82);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      font-family: 'Lato', sans-serif;
+      background: var(--forest);
+      color: var(--cream);
+      overflow-x: hidden;
+    }
+
+    /* ───── ANIMATED BACKGROUND ───── */
+    .bg {
+      position: fixed; inset: 0; z-index: 0;
+      background: linear-gradient(160deg, #0e1f0e 0%, #1a3320 40%, #0a1a14 100%);
+      overflow: hidden;
+    }
+
+    /* SVG forest silhouette */
+    .bg-trees {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      width: 100%; height: 50%;
+      opacity: 0.35;
+    }
+
+    /* Floating particles (leaves) */
+    .leaf-particle {
+      position: absolute;
+      width: 8px; height: 8px;
+      background: var(--leaf);
+      border-radius: 80% 20% 80% 20%;
+      opacity: 0;
+      animation: float-leaf linear infinite;
+    }
+
+    @keyframes float-leaf {
+      0%   { transform: translateY(100vh) rotate(0deg) translateX(0);   opacity: 0; }
+      10%  { opacity: 0.6; }
+      90%  { opacity: 0.3; }
+      100% { transform: translateY(-10vh) rotate(720deg) translateX(60px); opacity: 0; }
+    }
+
+    /* Mist overlay */
+    .bg-mist {
+      position: absolute;
+      bottom: 0; left: -20%; width: 140%; height: 35%;
+      background: linear-gradient(to top, rgba(40,80,50,0.5) 0%, transparent 100%);
+      animation: mist-drift 18s ease-in-out infinite alternate;
+    }
+    @keyframes mist-drift {
+      from { transform: translateX(0) scaleX(1); }
+      to   { transform: translateX(4%) scaleX(1.03); }
+    }
+
+    /* ───── LAYOUT ───── */
+    .app {
+      position: relative; z-index: 1;
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      align-items: center;
+      padding: 2rem 1rem 4rem;
+      gap: 2rem;
+    }
+
+    /* ───── HEADER ───── */
+    header {
+      text-align: center;
+      animation: fade-drop .9s ease both;
+    }
+    @keyframes fade-drop {
+      from { opacity: 0; transform: translateY(-24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .logo-line {
+      display: flex; align-items: center; justify-content: center; gap: .6rem;
+      margin-bottom: .3rem;
+    }
+    .logo-icon { font-size: 2.2rem; filter: drop-shadow(0 0 8px #7db87d88); }
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      letter-spacing: -.5px;
+      color: var(--mist);
+      text-shadow: 0 2px 24px rgba(125,184,125,.35);
+    }
+    .subtitle {
+      font-size: .85rem;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      color: var(--leaf);
+      font-family: 'DM Mono', monospace;
+      font-weight: 300;
+    }
+
+    /* ───── MAIN GRID ───── */
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.6rem;
+      width: 100%;
+      max-width: 980px;
+      animation: fade-drop .9s .2s ease both;
+    }
+    @media(max-width:680px){ .grid{ grid-template-columns:1fr; } }
+
+    /* ───── PANEL BASE ───── */
+    .panel {
+      background: var(--panel-bg);
+      border: 1px solid rgba(125,184,125,.18);
+      border-radius: 20px;
+      backdrop-filter: blur(16px);
+      padding: 1.6rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .panel::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--fern), transparent);
+    }
+    .panel-title {
+      font-family: 'DM Mono', monospace;
+      font-size: .7rem;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: var(--leaf);
+      margin-bottom: 1rem;
+      display: flex; align-items: center; gap: .5rem;
+    }
+    .panel-title::after {
+      content: '';
+      flex: 1; height: 1px;
+      background: linear-gradient(90deg, rgba(125,184,125,.35), transparent);
+    }
+
+    /* ───── CAMERA PANEL ───── */
+    .camera-panel { grid-row: span 2; }
+
+    /* Nature-frame around camera */
+    .camera-frame {
+      position: relative;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #0a1a0a;
+      aspect-ratio: 1;
+      box-shadow:
+        0 0 0 3px rgba(74,124,89,.4),
+        0 0 0 6px rgba(74,124,89,.15),
+        0 0 40px rgba(74,124,89,.2);
+    }
+
+    /* Corner leaf decorations */
+    .camera-frame::before,
+    .camera-frame::after {
+      content: '🌿';
+      position: absolute;
+      font-size: 1.6rem;
+      z-index: 3;
+    }
+    .camera-frame::before { top: 8px; left: 10px; transform: rotate(-30deg); }
+    .camera-frame::after  { bottom: 8px; right: 10px; transform: rotate(150deg); }
+
+    #webcam-container canvas {
+      width: 100% !important;
+      height: 100% !important;
+      object-fit: cover;
+      border-radius: 14px;
+    }
+
+    .cam-overlay {
+      position: absolute; inset: 0; border-radius: 14px;
+      background: radial-gradient(ellipse at center, transparent 55%, rgba(10,26,10,.7) 100%);
+      pointer-events: none; z-index: 2;
+    }
+
+    /* Scanning line animation */
+    .scan-line {
+      position: absolute; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(125,184,125,.7), transparent);
+      z-index: 4;
+      animation: scan 3s linear infinite;
+      display: none;
+    }
+    .running .scan-line { display: block; }
+    @keyframes scan {
+      from { top: 0%; } to { top: 100%; }
+    }
+
+    /* Placeholder when not started */
+    .cam-placeholder {
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: .8rem; color: var(--leaf);
+      font-family: 'DM Mono', monospace; font-size: .8rem;
+      padding: 2rem;
+    }
+    .cam-placeholder svg { opacity: .5; }
+
+    /* ───── START BUTTON ───── */
+    .btn-start {
+      margin-top: 1.2rem;
+      width: 100%;
+      padding: .85rem 1.5rem;
+      border: 1px solid rgba(125,184,125,.45);
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(74,124,89,.3), rgba(45,74,45,.5));
+      color: var(--mist);
+      font-family: 'DM Mono', monospace;
+      font-size: .85rem;
+      letter-spacing: .12em;
+      cursor: pointer;
+      transition: all .25s;
+      display: flex; align-items: center; justify-content: center; gap: .6rem;
+    }
+    .btn-start:hover {
+      background: linear-gradient(135deg, rgba(74,124,89,.55), rgba(45,74,45,.7));
+      box-shadow: 0 0 24px rgba(125,184,125,.2);
+      border-color: rgba(125,184,125,.7);
+    }
+    .btn-start:disabled {
+      opacity: .5; cursor: not-allowed;
+    }
+    .pulse-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--leaf);
+      display: none;
+    }
+    .running-state .pulse-dot {
+      display: block;
+      animation: pulse-anim 1.2s ease-in-out infinite;
+    }
+    @keyframes pulse-anim {
+      0%,100%{ transform:scale(1); opacity:1; }
+      50%{ transform:scale(1.5); opacity:.5; }
+    }
+
+    /* ───── RESULT PANEL ───── */
+    .result-main {
+      display: flex; align-items: center; gap: 1rem;
+      margin-bottom: 1rem;
+    }
+    .weather-icon-big { font-size: 3.5rem; line-height: 1; filter: drop-shadow(0 0 12px rgba(200,200,100,.4)); }
+    .weather-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.6rem;
+      color: var(--mist);
+    }
+    .weather-conf {
+      font-family: 'DM Mono', monospace;
+      font-size: .75rem;
+      color: var(--leaf);
+      margin-top: .2rem;
+    }
+
+    /* Bars */
+    .bars { display: flex; flex-direction: column; gap: .6rem; }
+    .bar-row { display: flex; align-items: center; gap: .7rem; font-size: .8rem; }
+    .bar-label { width: 100px; color: var(--mist); font-size: .75rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bar-track {
+      flex: 1; height: 6px; border-radius: 999px;
+      background: rgba(125,184,125,.12);
+      position: relative; overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%; border-radius: 999px;
+      background: linear-gradient(90deg, var(--fern), var(--leaf));
+      transition: width .5s cubic-bezier(.4,0,.2,1);
+      width: 0%;
+    }
+    .bar-pct { width: 38px; text-align: right; font-family: 'DM Mono', monospace; font-size: .72rem; color: var(--leaf); }
+
+    /* ───── STATS PANEL ───── */
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+    .stat-card {
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(125,184,125,.1);
+      border-radius: 12px;
+      padding: .9rem .9rem .7rem;
+    }
+    .stat-label { font-family: 'DM Mono', monospace; font-size: .65rem; letter-spacing: .15em; text-transform: uppercase; color: var(--leaf); margin-bottom: .3rem; }
+    .stat-val { font-family: 'Playfair Display', serif; font-size: 1.3rem; color: var(--mist); }
+    .stat-sub { font-size: .7rem; color: rgba(200,223,200,.55); margin-top: .15rem; }
+
+    /* ───── LOG PANEL ───── */
+    .log-panel { grid-column: 1 / -1; }
+    .log-table-wrap { max-height: 200px; overflow-y: auto; border-radius: 10px; }
+    .log-table-wrap::-webkit-scrollbar { width: 4px; }
+    .log-table-wrap::-webkit-scrollbar-thumb { background: rgba(125,184,125,.25); border-radius: 2px; }
+    table { width: 100%; border-collapse: collapse; font-size: .78rem; }
+    th { font-family: 'DM Mono', monospace; font-size: .65rem; letter-spacing: .15em; text-transform: uppercase; color: var(--leaf); padding: .5rem .7rem; text-align: left; border-bottom: 1px solid rgba(125,184,125,.15); }
+    td { padding: .45rem .7rem; color: rgba(200,223,200,.8); border-bottom: 1px solid rgba(125,184,125,.06); }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(125,184,125,.05); }
+
+    /* ───── STATUS TOAST ───── */
+    .toast {
+      position: fixed; bottom: 1.5rem; right: 1.5rem;
+      background: var(--moss);
+      border: 1px solid rgba(125,184,125,.3);
+      border-radius: 12px;
+      padding: .7rem 1.1rem;
+      font-size: .8rem;
+      font-family: 'DM Mono', monospace;
+      color: var(--mist);
+      display: flex; align-items: center; gap: .5rem;
+      opacity: 0; transform: translateY(10px);
+      transition: all .3s; pointer-events: none;
+      z-index: 99;
+      max-width: 280px;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.error { border-color: rgba(220,80,80,.4); }
+    .toast.success { border-color: rgba(125,184,125,.5); }
+
+    /* ───── FOOTER ───── */
+    footer {
+      font-family: 'DM Mono', monospace;
+      font-size: .65rem;
+      color: rgba(125,184,125,.4);
+      text-align: center;
+      letter-spacing: .15em;
+      animation: fade-drop 1s .5s ease both;
+    }
+
+    /* ───── MISC ───── */
+    .no-data { color: rgba(200,223,200,.35); font-size: .8rem; font-family: 'DM Mono', monospace; text-align: center; padding: 1.5rem; }
+
+    /* Model path notice */
+    .model-notice {
+      background: rgba(232,160,64,.08);
+      border: 1px solid rgba(232,160,64,.2);
+      border-radius: 10px;
+      padding: .7rem 1rem;
+      font-size: .75rem;
+      color: rgba(232,160,64,.8);
+      font-family: 'DM Mono', monospace;
+      margin-top: .8rem;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── BACKGROUND ── -->
+<div class="bg">
+  <!-- SVG forest silhouette -->
+  <svg class="bg-trees" viewBox="0 0 1440 400" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+    <g fill="#0d2010" opacity="0.9">
+      <!-- left trees -->
+      <polygon points="0,400 60,180 120,400"/>
+      <polygon points="40,400 110,120 180,400"/>
+      <polygon points="100,400 170,200 240,400"/>
+      <polygon points="150,400 230,80 310,400"/>
+      <polygon points="220,400 290,150 360,400"/>
+      <polygon points="310,400 370,220 430,400"/>
+      <polygon points="390,400 450,100 510,400"/>
+      <polygon points="460,400 530,170 600,400"/>
+      <!-- right trees -->
+      <polygon points="840,400 910,110 980,400"/>
+      <polygon points="920,400 990,200 1060,400"/>
+      <polygon points="1000,400 1080,140 1160,400"/>
+      <polygon points="1090,400 1160,220 1230,400"/>
+      <polygon points="1160,400 1240,90 1320,400"/>
+      <polygon points="1260,400 1330,160 1400,400"/>
+      <polygon points="1360,400 1410,200 1440,400"/>
+    </g>
+    <rect x="0" y="380" width="1440" height="20" fill="#0d2010" opacity="0.9"/>
+  </svg>
+
+  <!-- Mist -->
+  <div class="bg-mist"></div>
+
+  <!-- Leaf particles (JS adds them) -->
+</div>
+
+<!-- ── APP ── -->
+<div class="app">
+
+  <header>
+    <div class="logo-line">
+      <span class="logo-icon">🌱</span>
+      <h1>AgroClima</h1>
+    </div>
+    <p class="subtitle">Detector de Clima con IA · Estación Ambiental</p>
+  </header>
+
+  <div class="grid" id="mainGrid">
+
+    <!-- ── CAMERA PANEL ── -->
+    <div class="panel camera-panel" id="cameraPanel">
+      <div class="panel-title">🎥 Sensor Visual</div>
+
+      <div class="camera-frame" id="cameraFrame">
+        <div id="webcam-container" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;">
+          <div class="cam-placeholder" id="camPlaceholder">
+            <svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="32" cy="32" r="18" stroke="#4a7c59" stroke-width="1.5"/>
+              <circle cx="32" cy="32" r="10" stroke="#7db87d" stroke-width="1.5" stroke-dasharray="3 2"/>
+              <path d="M32 8 Q36 14 32 18 Q28 14 32 8" fill="#4a7c59" opacity=".7"/>
+              <path d="M32 56 Q36 50 32 46 Q28 50 32 56" fill="#4a7c59" opacity=".7"/>
+              <path d="M8 32 Q14 36 18 32 Q14 28 8 32" fill="#4a7c59" opacity=".7"/>
+              <path d="M56 32 Q50 36 46 32 Q50 28 56 32" fill="#4a7c59" opacity=".7"/>
+            </svg>
+            <span>Presiona Iniciar</span>
+            <span style="opacity:.45;font-size:.7rem">para activar la cámara</span>
+          </div>
+        </div>
+        <div class="cam-overlay"></div>
+        <div class="scan-line" id="scanLine"></div>
+
+        <!-- Corner leaves -->
+        <span style="position:absolute;top:8px;right:10px;font-size:1.4rem;z-index:3;transform:scaleX(-1) rotate(-30deg)">🌿</span>
+        <span style="position:absolute;bottom:8px;left:10px;font-size:1.4rem;z-index:3;transform:scaleX(-1) rotate(150deg)">🌿</span>
+      </div>
+
+      <button class="btn-start" id="btnStart" onclick="initModel()">
+        <span class="pulse-dot" id="pulseDot"></span>
+        <span id="btnText">🌿 Iniciar Detección</span>
+      </button>
+
+      <div class="model-notice">
+        ⚠️ Coloca tu modelo en <code>./my_model/</code> (model.json + metadata.json + weights)
+      </div>
+    </div>
+
+    <!-- ── RESULT PANEL ── -->
+    <div class="panel">
+      <div class="panel-title">🌦 Condición Detectada</div>
+
+      <div class="result-main" id="resultMain">
+        <div class="weather-icon-big" id="weatherIcon">🌫️</div>
+        <div>
+          <div class="weather-name" id="weatherName">Sin datos</div>
+          <div class="weather-conf" id="weatherConf">Esperando detección…</div>
+        </div>
+      </div>
+
+      <div class="bars" id="barsContainer">
+        <div class="no-data">Inicia la detección para ver resultados</div>
+      </div>
+    </div>
+
+    <!-- ── STATS PANEL ── -->
+    <div class="panel">
+      <div class="panel-title">📊 Estadísticas</div>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Lecturas totales</div>
+          <div class="stat-val" id="statTotal">0</div>
+          <div class="stat-sub">registros</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Última confianza</div>
+          <div class="stat-val" id="statConf">—</div>
+          <div class="stat-sub">probabilidad</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Enviados a BD</div>
+          <div class="stat-val" id="statSent">0</div>
+          <div class="stat-sub">registros</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Sesión activa</div>
+          <div class="stat-val" id="statTime">0 min</div>
+          <div class="stat-sub">desde inicio</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── LOG PANEL ── -->
+    <div class="panel log-panel">
+      <div class="panel-title">📋 Registro de Detecciones</div>
+      <div class="log-table-wrap">
+        <table id="logTable">
+          <thead>
+            <tr>
+              <th>Hora</th>
+              <th>Condición</th>
+              <th>Confianza</th>
+              <th>Estado BD</th>
+            </tr>
+          </thead>
+          <tbody id="logBody">
+            <tr><td colspan="4" class="no-data">Sin registros aún</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div><!-- .grid -->
+
+  <footer>AgroClima v1.0 · Powered by Teachable Machine + Supabase · Estación local</footer>
+</div>
+
+<!-- ── TOAST ── -->
+<div class="toast" id="toast">
+  <span id="toastIcon">🌿</span>
+  <span id="toastMsg">Listo</span>
+</div>
+
+<script>
+// ══════════════════════════════════════════════
+//  ⚙️  CONFIGURACIÓN — edita estos valores
+// ══════════════════════════════════════════════
+const MODEL_URL      = "./my_model/";
+const SUPABASE_URL   = "https://vvsbwpjxwdpzuepwccug.supabase.co";
+const SUPABASE_ANON  = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZ2c2J3cGp4d2RwenVlcHdjY3VnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI3NDQ0MTksImV4cCI6MjA4ODMyMDQxOX0.Jp5Eig_KtEkl5U-pFJMbTp1Eo55d-45OZi6j0Wr_GCI";
+const STATION_ID     = "estacion-01";                          // identificador de tu estación
+const SAVE_INTERVAL  = 10;    // guardar cada N detecciones
+const MIN_CONFIDENCE = 0.55;  // confianza mínima para guardar (0-1)
+
+// Iconos por clase (ajusta los nombres al modelo)
+const WEATHER_ICONS = {
+  "soleado":    "☀️",
+  "nublado":    "☁️",
+  "lluvia":     "🌧️",
+  "tormenta":   "⛈️",
+  "niebla":     "🌫️",
+  "despejado":  "🌤️",
+  "nieve":      "❄️",
+  "viento":     "💨️",
+  "default":    "🌡️"
+};
+
+// ══════════════════════════════════════════════
+//  SUPABASE INIT
+// ══════════════════════════════════════════════
+const { createClient } = supabase;
+const db = createClient(SUPABASE_URL, SUPABASE_ANON);
+
+// ══════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════
+let model, webcam, maxPredictions;
+let running       = false;
+let totalReadings = 0;
+let totalSent     = 0;
+let sessionStart  = null;
+let lastSaved     = {};    // clase → timestamp (para evitar duplicados rápidos)
+let sessionMinutes = 0;
+let timerInterval;
+
+// Historial local para calcular moda y tendencia
+let historyBuffer = [];   // últimas 20 detecciones
+const HISTORY_SIZE = 20;
+
+// ══════════════════════════════════════════════
+//  BACKGROUND PARTICLES
+// ══════════════════════════════════════════════
+(function createLeaves(){
+  const bg = document.querySelector('.bg');
+  for(let i=0;i<18;i++){
+    const el = document.createElement('div');
+    el.className = 'leaf-particle';
+    el.style.cssText = `
+      left:${Math.random()*100}%;
+      width:${6+Math.random()*8}px;
+      height:${6+Math.random()*8}px;
+      animation-duration:${12+Math.random()*18}s;
+      animation-delay:${Math.random()*15}s;
+      opacity:0;
+    `;
+    bg.appendChild(el);
+  }
+})();
+
+// ══════════════════════════════════════════════
+//  MODEL INIT
+// ══════════════════════════════════════════════
+async function initModel() {
+  const btn = document.getElementById('btnStart');
+  btn.disabled = true;
+  document.getElementById('btnText').textContent = '⏳ Cargando modelo…';
+
+  try {
+    model = await tmImage.load(
+      MODEL_URL + "model.json",
+      MODEL_URL + "metadata.json"
+    );
+    maxPredictions = model.getTotalClasses();
+
+    const flip = true;
+    webcam = new tmImage.Webcam(320, 320, flip);
+    await webcam.setup();
+    await webcam.play();
+
+    // Replace placeholder
+    const container = document.getElementById('webcam-container');
+    document.getElementById('camPlaceholder').remove();
+    container.appendChild(webcam.canvas);
+    webcam.canvas.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:14px;';
+
+    // Build bars
+    buildBars();
+
+    // UI state
+    running = true;
+    sessionStart = Date.now();
+    document.getElementById('cameraFrame').classList.add('running');
+    document.body.classList.add('running-state');
+    document.getElementById('pulseDot').style.display = 'block';
+    document.getElementById('btnText').textContent = '🔴 Detectando…';
+    btn.disabled = true;
+
+    // Session timer
+    timerInterval = setInterval(() => {
+      sessionMinutes = Math.floor((Date.now() - sessionStart) / 60000);
+      document.getElementById('statTime').textContent = sessionMinutes + ' min';
+    }, 30000);
+
+    showToast('success', '🌿', 'Cámara iniciada · Detectando clima');
+    requestAnimationFrame(loop);
+
+  } catch(e) {
+    console.error(e);
+    btn.disabled = false;
+    document.getElementById('btnText').textContent = '🌿 Reintentar';
+    showToast('error', '⚠️', 'Error al cargar el modelo: ' + e.message);
+  }
+}
+
+// ══════════════════════════════════════════════
+//  DETECTION LOOP
+// ══════════════════════════════════════════════
+async function loop() {
+  if(!running) return;
+  webcam.update();
+  await predict();
+  requestAnimationFrame(loop);
+}
+
+async function predict() {
+  const predictions = await model.predict(webcam.canvas);
+
+  // Sort by probability
+  const sorted = [...predictions].sort((a,b) => b.probability - a.probability);
+  const top    = sorted[0];
+
+  totalReadings++;
+
+  // History buffer (rolling)
+  historyBuffer.push(top.className);
+  if(historyBuffer.length > HISTORY_SIZE) historyBuffer.shift();
+
+  // Update UI
+  updateResult(sorted, top);
+  updateStats(top);
+
+  // Save to Supabase every SAVE_INTERVAL readings if confidence is high enough
+  if(totalReadings % SAVE_INTERVAL === 0 && top.probability >= MIN_CONFIDENCE) {
+    await saveReading(predictions, top);
+  }
+}
+
+// ══════════════════════════════════════════════
+//  UI — RESULT
+// ══════════════════════════════════════════════
+function getIcon(className) {
+  const key = className.toLowerCase();
+  for(const [k,v] of Object.entries(WEATHER_ICONS)){
+    if(key.includes(k)) return v;
+  }
+  return WEATHER_ICONS['default'];
+}
+
+function updateResult(sorted, top) {
+  document.getElementById('weatherIcon').textContent = getIcon(top.className);
+  document.getElementById('weatherName').textContent = top.className;
+  document.getElementById('weatherConf').textContent =
+    `Confianza: ${(top.probability*100).toFixed(1)}%  ·  ${new Date().toLocaleTimeString('es-PE')}`;
+
+  // Update bars
+  sorted.forEach(p => {
+    const barFill = document.getElementById('bar-' + sanitize(p.className));
+    const barPct  = document.getElementById('pct-' + sanitize(p.className));
+    if(barFill) {
+      barFill.style.width = (p.probability * 100).toFixed(1) + '%';
+      // Color intensity
+      const intensity = p.probability;
+      barFill.style.background = `linear-gradient(90deg,
+        hsl(${130 + intensity*20}, ${50+intensity*30}%, ${30+intensity*25}%),
+        hsl(${140 + intensity*15}, ${60+intensity*20}%, ${45+intensity*20}%)
+      )`;
+    }
+    if(barPct) barPct.textContent = (p.probability * 100).toFixed(0) + '%';
+  });
+}
+
+function buildBars() {
+  const container = document.getElementById('barsContainer');
+  container.innerHTML = '';
+  for(let i=0; i<maxPredictions; i++){
+    container.innerHTML += `
+      <div class="bar-row">
+        <span class="bar-label" id="lbl-${i}">Clase ${i}</span>
+        <div class="bar-track">
+          <div class="bar-fill" id="bar-${i}" style="width:0%"></div>
+        </div>
+        <span class="bar-pct" id="pct-${i}">0%</span>
+      </div>`;
+  }
+}
+
+async function predict() {
+  const predictions = await model.predict(webcam.canvas);
+  const sorted = [...predictions].sort((a,b) => b.probability - a.probability);
+  const top    = sorted[0];
+
+  totalReadings++;
+  historyBuffer.push(top.className);
+  if(historyBuffer.length > HISTORY_SIZE) historyBuffer.shift();
+
+  // Label bars by class names (once we have them)
+  for(let i=0;i<predictions.length;i++){
+    const lbl = document.getElementById('lbl-'+i);
+    if(lbl) lbl.textContent = predictions[i].className;
+    const barFill = document.getElementById('bar-'+i);
+    const barPct  = document.getElementById('pct-'+i);
+    if(barFill) barFill.style.width = (predictions[i].probability * 100).toFixed(1) + '%';
+    if(barPct)  barPct.textContent  = (predictions[i].probability * 100).toFixed(0) + '%';
+  }
+
+  updateResultTop(sorted, top);
+  updateStats(top);
+
+  if(totalReadings % SAVE_INTERVAL === 0 && top.probability >= MIN_CONFIDENCE) {
+    await saveReading(predictions, top);
+  }
+}
+
+function updateResultTop(sorted, top) {
+  document.getElementById('weatherIcon').textContent = getIcon(top.className);
+  document.getElementById('weatherName').textContent = top.className;
+  document.getElementById('weatherConf').textContent =
+    `Confianza: ${(top.probability*100).toFixed(1)}%  ·  ${new Date().toLocaleTimeString('es-PE')}`;
+}
+
+function sanitize(s){ return s.replace(/[^a-zA-Z0-9]/g,'-'); }
+
+// ══════════════════════════════════════════════
+//  UI — STATS
+// ══════════════════════════════════════════════
+function updateStats(top) {
+  document.getElementById('statTotal').textContent = totalReadings;
+  document.getElementById('statConf').textContent  = (top.probability*100).toFixed(1) + '%';
+  document.getElementById('statSent').textContent  = totalSent;
+  if(!sessionStart) return;
+  const m = Math.floor((Date.now()-sessionStart)/60000);
+  document.getElementById('statTime').textContent  = m + ' min';
+}
+
+// ══════════════════════════════════════════════
+//  SUPABASE — CAPTURA Y SUBE IMAGEN DEL FRAME
+// ══════════════════════════════════════════════
+async function captureAndUploadImage(className) {
+  // 1) Capturar blob — try propio para no bloquear nada
+  let blob = null;
+  try {
+    blob = await new Promise((resolve, reject) => {
+      const tmpCanvas = document.createElement('canvas');
+      tmpCanvas.width  = webcam.canvas.width;
+      tmpCanvas.height = webcam.canvas.height;
+      tmpCanvas.getContext('2d').drawImage(webcam.canvas, 0, 0);
+      tmpCanvas.toBlob(b => b ? resolve(b) : reject(new Error('Canvas vacío')), 'image/jpeg', 0.80);
+    });
+  } catch(e) {
+    console.warn('Error capturando frame:', e.message);
+    return null;   // imagen omitida, DB se guarda igual
+  }
+
+  // 2) Subir al Storage — try propio, cualquier error devuelve null
+  try {
+    const ts       = new Date().toISOString().replace(/[:.]/g, '-');
+    const safeName = className.replace(/[^a-zA-Z0-9_-]/g, '_');
+    const fileName = `${safeName}/${STATION_ID}_${ts}_${totalReadings}.jpg`;
+
+    const { data, error } = await db.storage
+      .from('detection-images')
+      .upload(fileName, blob, { contentType: 'image/jpeg', upsert: false });
+
+    if(error) {
+      console.warn('Storage omitido (imagen no guardada):', error.message);
+      return null;  // NO lanza — el registro DB se guarda igualmente
+    }
+
+    const { data: urlData } = db.storage
+      .from('detection-images')
+      .getPublicUrl(data.path);
+
+    return urlData?.publicUrl ?? null;
+  } catch(e) {
+    console.warn('Error inesperado en Storage:', e.message);
+    return null;
+  }
+}
+
+// ══════════════════════════════════════════════
+//  SUPABASE — SAVE
+// ══════════════════════════════════════════════
+async function saveReading(predictions, top) {
+  // Calcular moda del historial
+  const freq = {};
+  historyBuffer.forEach(c => freq[c] = (freq[c]||0)+1);
+  const trend = Object.entries(freq).sort((a,b)=>b[1]-a[1])[0][0];
+
+  // Objeto de todas las probabilidades
+  const allProbs = {};
+  predictions.forEach(p => allProbs[p.className] = parseFloat(p.probability.toFixed(4)));
+
+  // Subir imagen del frame actual al Storage
+  const imageUrl = await captureAndUploadImage(top.className);
+
+  const row = {
+    station_id:        STATION_ID,
+    detected_class:    top.className,
+    confidence:        parseFloat(top.probability.toFixed(4)),
+    all_probabilities: allProbs,
+    trend_last_20:     trend,
+    readings_count:    totalReadings,
+    session_minutes:   Math.floor((Date.now()-sessionStart)/60000),
+    recorded_at:       new Date().toISOString(),
+    image_url:         imageUrl   // null si el bucket no existe o hubo error
+  };
+
+  try {
+    const { error } = await db.from('weather_detections').insert(row);
+    if(error) throw error;
+
+    totalSent++;
+    const imgStatus = imageUrl ? ' 📸' : '';
+    addLogRow(top.className, top.probability, '✅ guardado' + imgStatus);
+    if(totalSent % 5 === 0) showToast('success','🌿',`${totalSent} registros guardados en Supabase`);
+  } catch(e) {
+    console.error('Supabase error:', e.message);
+    addLogRow(top.className, top.probability, '❌ error');
+    showToast('error','⚠️','Error al guardar: ' + e.message);
+  }
+}
+
+// ══════════════════════════════════════════════
+//  LOG TABLE
+// ══════════════════════════════════════════════
+let logRows = [];
+function addLogRow(cls, prob, status) {
+  logRows.unshift({
+    time:   new Date().toLocaleTimeString('es-PE'),
+    cls, prob, status
+  });
+  if(logRows.length > 50) logRows.pop();
+
+  const tbody = document.getElementById('logBody');
+  tbody.innerHTML = logRows.map(r => `
+    <tr>
+      <td>${r.time}</td>
+      <td>${getIcon(r.cls)} ${r.cls}</td>
+      <td>${(r.prob*100).toFixed(1)}%</td>
+      <td>${r.status}</td>
+    </tr>
+  `).join('');
+}
+
+// ══════════════════════════════════════════════
+//  TOAST
+// ══════════════════════════════════════════════
+let toastTimeout;
+function showToast(type, icon, msg) {
+  const el = document.getElementById('toast');
+  document.getElementById('toastIcon').textContent = icon;
+  document.getElementById('toastMsg').textContent  = msg;
+  el.className = `toast ${type} show`;
+  clearTimeout(toastTimeout);
+  toastTimeout = setTimeout(() => el.classList.remove('show'), 3500);
+}
+</script>
+
+</body>
+</html>

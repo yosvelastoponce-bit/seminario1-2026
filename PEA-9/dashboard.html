@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>AgroClima · Dashboard Meteorológico</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: system-ui, 'Segoe UI', 'Inter', 'Roboto', sans-serif; }
+    body { background: #f0f4f8; padding: 24px 20px; }
+    .dashboard-container { max-width: 1600px; margin: 0 auto; }
+
+    .header {
+      display: flex; flex-wrap: wrap; justify-content: space-between;
+      align-items: center; margin-bottom: 28px; gap: 16px;
+    }
+    h1 {
+      font-size: 1.9rem;
+      background: linear-gradient(135deg, #1f6e43, #2b8c5e);
+      background-clip: text; -webkit-background-clip: text; color: transparent;
+      display: inline-flex; align-items: center; gap: 10px;
+    }
+    h1 i { background: none; color: #2b8c5e; font-size: 2rem; }
+    .badge-time {
+      background: white; padding: 8px 18px; border-radius: 60px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05); font-size: 0.85rem; font-weight: 500;
+      display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    }
+    .btn-refresh {
+      background: #2c7a4d; border: none; color: white; padding: 6px 14px;
+      border-radius: 40px; cursor: pointer; font-weight: 600; transition: 0.2s;
+      display: inline-flex; align-items: center; gap: 8px;
+    }
+    .btn-refresh:hover { background: #1e5f3a; transform: scale(0.97); }
+    .auto-badge { background: #e9ecef; border-radius: 40px; padding: 4px 12px; font-size: 0.75rem; color: #2c3e2f; }
+
+    .card {
+      background: white; border-radius: 28px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.05); padding: 20px 24px;
+      margin-bottom: 32px; transition: all 0.2s;
+    }
+    .card h2 {
+      font-size: 1.5rem; font-weight: 600; margin-bottom: 16px;
+      border-left: 6px solid #2b8c5e; padding-left: 16px; color: #1f2e3a;
+    }
+    .chart-wrapper { width: 100%; min-height: 380px; position: relative; }
+    canvas { max-height: 380px; width: 100%; }
+
+    .class-charts-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 24px; margin-top: 12px;
+    }
+    .class-chart-card {
+      background: #ffffffdd; backdrop-filter: blur(2px); border-radius: 24px;
+      padding: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); border: 1px solid #e2edf2;
+    }
+    .class-chart-card h3 {
+      display: flex; align-items: center; gap: 10px; font-size: 1.3rem;
+      margin-bottom: 16px; padding-bottom: 6px; border-bottom: 2px dashed #cfdfe8;
+    }
+
+    /* ── DETECTION CARDS ── */
+    .detections-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 20px; margin-top: 16px;
+    }
+    .detection-item {
+      background: white; border-radius: 24px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      display: flex; flex-direction: column;
+      border-top: 5px solid;
+      overflow: hidden;
+    }
+
+    /* Imagen real del frame de detección */
+    .detection-img-wrap {
+      width: 100%; height: 200px;
+      background: #e9ecef;
+      position: relative; overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .detection-img-wrap img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transition: transform 0.3s ease;
+    }
+    .detection-img-wrap img:hover { transform: scale(1.04); }
+
+    /* Overlay badge sobre la imagen */
+    .img-class-badge {
+      position: absolute; top: 10px; left: 10px;
+      background: rgba(0,0,0,0.55); backdrop-filter: blur(4px);
+      color: white; border-radius: 20px; padding: 4px 12px;
+      font-size: 0.78rem; font-weight: 700;
+      display: flex; align-items: center; gap: 6px;
+    }
+
+    /* Fallback cuando no hay imagen */
+    .detection-icon-fallback {
+      font-size: 3.5rem; color: #adb5bd;
+      display: flex; align-items: center; justify-content: center;
+      width: 100%; height: 100%;
+    }
+
+    .detection-info {
+      padding: 14px 16px;
+    }
+    .detection-class { font-weight: 800; font-size: 1.15rem; text-transform: capitalize; margin-bottom: 8px; }
+    .confidence-bar-container {
+      background: #e9ecef; border-radius: 12px; height: 10px;
+      width: 100%; margin: 6px 0; overflow: hidden;
+    }
+    .confidence-fill { background: #2b8c5e; height: 100%; width: 0%; border-radius: 12px; }
+    .confidence-text { font-size: 0.8rem; font-weight: 600; color: #2c5a3a; }
+    .timestamp { font-size: 0.7rem; color: #6c7a89; margin-top: 6px; }
+    .station-id {
+      font-size: 0.7rem; background: #eef2f5; display: inline-block;
+      padding: 2px 8px; border-radius: 40px;
+    }
+
+    .empty-message { text-align: center; padding: 40px; color: #6c757d; font-style: italic; }
+    footer { text-align: center; margin: 30px 0 10px; font-size: 0.8rem; color: #6c86a3; }
+
+    @media (max-width: 680px) {
+      body { padding: 16px; }
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+<div class="dashboard-container">
+  <div class="header">
+    <h1><i class="fas fa-cloud-sun-rain"></i> AgroClima · Monitoreo en tiempo real</h1>
+    <div class="badge-time">
+      <span><i class="far fa-clock"></i> Última actualización: <span id="lastUpdateTime">--:--:--</span></span>
+      <button id="manualRefreshBtn" class="btn-refresh"><i class="fas fa-sync-alt"></i> Actualizar</button>
+      <span class="auto-badge"><i class="fas fa-hourglass-half"></i> auto-refresh 30s</span>
+    </div>
+  </div>
+
+  <!-- GRÁFICO GENERAL -->
+  <div class="card">
+    <h2><i class="fas fa-chart-line"></i> Monitoreo general · Evolución horaria (últimas 12h)</h2>
+    <div class="chart-wrapper">
+      <canvas id="generalChart" width="800" height="350" style="max-width:100%; height:auto;"></canvas>
+    </div>
+    <p class="auto-badge" style="margin-top:12px; display:inline-block;">
+      <i class="fas fa-chart-simple"></i> Composición de detecciones por hora · clases climáticas
+    </p>
+  </div>
+
+  <!-- GRÁFICOS POR CLIMA -->
+  <div class="card">
+    <h2><i class="fas fa-chart-scatter"></i> Monitoreo individual por clima</h2>
+    <div id="classChartsContainer" class="class-charts-grid">
+      <div class="empty-message">Cargando datos meteorológicos...</div>
+    </div>
+  </div>
+
+  <!-- REPORTE DE DETECCIONES CON IMÁGENES REALES -->
+  <div class="card">
+    <h2><i class="fas fa-camera-retro"></i> Últimas detecciones · Imagen y confianza</h2>
+    <div id="detectionsList" class="detections-grid">
+      <div class="empty-message"><i class="fas fa-spinner fa-pulse"></i> Cargando detecciones...</div>
+    </div>
+  </div>
+
+  <footer>
+    <i class="fas fa-database"></i> Datos en tiempo real desde Supabase · Clases detectadas por modelo de IA
+  </footer>
+</div>
+
+<script>
+  // ══════════════════════════════════════════════
+  //  CONFIGURACIÓN SUPABASE
+  // ══════════════════════════════════════════════
+  const SUPABASE_URL      = "https://vvsbwpjxwdpzuepwccug.supabase.co";
+  const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZ2c2J3cGp4d2RwenVlcHdjY3VnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI3NDQ0MTksImV4cCI6MjA4ODMyMDQxOX0.Jp5Eig_KtEkl5U-pFJMbTp1Eo55d-45OZi6j0Wr_GCI";
+
+  // ══════════════════════════════════════════════
+  //  VARIABLES GLOBALES
+  // ══════════════════════════════════════════════
+  let supabaseClient = null;
+  let generalChartInstance = null;
+  const classChartInstances = new Map();
+  let refreshInterval = null;
+  let isLoading = false;
+
+  const weatherIconMap = {
+    'soleado':  { icon: 'fas fa-sun',        color: '#f9c74f', bgLight: '#fff3e0' },
+    'nublado':  { icon: 'fas fa-cloud',       color: '#6c757d', bgLight: '#e9ecef' },
+    'lluvia':   { icon: 'fas fa-cloud-rain',  color: '#3b82f6', bgLight: '#dbeafe' },
+    'tormenta': { icon: 'fas fa-bolt',        color: '#d97706', bgLight: '#ffedd5' },
+    'nevada':   { icon: 'fas fa-snowflake',   color: '#98c1d9', bgLight: '#eef2ff' },
+    'default':  { icon: 'fas fa-question-circle', color: '#6b7280', bgLight: '#f3f4f6' }
+  };
+
+  function getWeatherMeta(detectedClass) {
+    const cls = detectedClass?.toLowerCase();
+    return weatherIconMap[cls] || weatherIconMap['default'];
+  }
+
+  // ══════════════════════════════════════════════
+  //  INIT SUPABASE
+  // ══════════════════════════════════════════════
+  function initSupabase() {
+    try {
+      supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      return true;
+    } catch(e) {
+      console.error('Supabase init error:', e);
+      return false;
+    }
+  }
+
+  // ══════════════════════════════════════════════
+  //  FETCH — ahora incluye image_url
+  // ══════════════════════════════════════════════
+  async function fetchDetections() {
+    if (!supabaseClient) return [];
+    const twelveHoursAgo = new Date(Date.now() - 12 * 60 * 60 * 1000).toISOString();
+
+    const { data, error } = await supabaseClient
+      .from('weather_detections')
+      .select('id, station_id, detected_class, confidence, recorded_at, image_url')  // ← image_url incluido
+      .gte('recorded_at', twelveHoursAgo)
+      .order('recorded_at', { ascending: false })
+      .limit(800);
+
+    if (error) {
+      console.error('Error fetching detections:', error);
+      throw error;
+    }
+    return data || [];
+  }
+
+  // ══════════════════════════════════════════════
+  //  GRÁFICO GENERAL (stacked bar)
+  // ══════════════════════════════════════════════
+  function formatHourLabel(date) {
+    return new Date(date).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+  }
+
+  function processGeneralStackedData(records) {
+    if (!records.length) return { labels: [], datasets: [] };
+    const sorted = [...records].sort((a,b) => new Date(a.recorded_at) - new Date(b.recorded_at));
+    const hourMap = new Map();
+    for (const rec of sorted) {
+      const dt = new Date(rec.recorded_at);
+      dt.setMinutes(0,0,0);
+      const hourKey = dt.toISOString();
+      if (!hourMap.has(hourKey)) hourMap.set(hourKey, { hourDate: dt, counts: {} });
+      const entry = hourMap.get(hourKey);
+      entry.counts[rec.detected_class] = (entry.counts[rec.detected_class] || 0) + 1;
+    }
+    const sortedHours = Array.from(hourMap.entries()).sort((a,b) => a[1].hourDate - b[1].hourDate);
+    const labels = sortedHours.map(([_, v]) => formatHourLabel(v.hourDate));
+    const classes = [...new Set(records.map(r => r.detected_class))];
+    const colorMap = { 'soleado':'#f4a261','nublado':'#6c9ebf','lluvia':'#2a9d8f','tormenta':'#e76f51','nevada':'#83c5be' };
+    const datasets = classes.map(cls => ({
+      label: cls.charAt(0).toUpperCase() + cls.slice(1),
+      data: sortedHours.map(([_, h]) => h.counts[cls] || 0),
+      backgroundColor: colorMap[cls.toLowerCase()] || '#9c89b8',
+      borderColor: '#fff', borderWidth: 0.5,
+      stack: 'stack0', borderRadius: 6
+    }));
+    return { labels, datasets };
+  }
+
+  function destroyGeneralChart() {
+    if (generalChartInstance) { generalChartInstance.destroy(); generalChartInstance = null; }
+  }
+
+  function renderGeneralChart(records) {
+    const ctx = document.getElementById('generalChart')?.getContext('2d');
+    if (!ctx) return;
+    destroyGeneralChart();
+    const { labels, datasets } = processGeneralStackedData(records);
+    generalChartInstance = new Chart(ctx, {
+      type: 'bar',
+      data: labels.length ? { labels, datasets } : { labels: ['Sin datos'], datasets: [{ label: 'Sin registros', data: [0], backgroundColor: '#ccc' }] },
+      options: {
+        responsive: true, maintainAspectRatio: true,
+        interaction: { mode: 'index', intersect: false },
+        scales: {
+          x: { title: { display: true, text: 'Franja horaria (últimas 12h)', font: { weight: 'bold' } }, stacked: true },
+          y: { title: { display: true, text: 'Número de detecciones', font: { weight: 'bold' } }, stacked: true, beginAtZero: true, grid: { color: '#e2e8f0' } }
+        },
+        plugins: {
+          tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${ctx.raw} lecturas` } },
+          legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 12 } }
+        }
+      }
+    });
+  }
+
+  // ══════════════════════════════════════════════
+  //  GRÁFICOS POR CLASE
+  // ══════════════════════════════════════════════
+  function getClassTimeSeriesData(records) {
+    if (!records.length) return new Map();
+    const sorted = [...records].sort((a,b) => new Date(a.recorded_at) - new Date(b.recorded_at));
+    const hourMapAll = new Map();
+    for (const rec of sorted) {
+      const dt = new Date(rec.recorded_at);
+      dt.setMinutes(0,0,0);
+      const hourKey = dt.toISOString();
+      if (!hourMapAll.has(hourKey)) hourMapAll.set(hourKey, { hourDate: dt, counts: new Map() });
+      const entry = hourMapAll.get(hourKey);
+      entry.counts.set(rec.detected_class, (entry.counts.get(rec.detected_class) || 0) + 1);
+    }
+    const sortedHours = Array.from(hourMapAll.entries()).sort((a,b) => a[1].hourDate - b[1].hourDate);
+    const labels = sortedHours.map(([_, v]) => formatHourLabel(v.hourDate));
+    const classes = [...new Set(records.map(r => r.detected_class))];
+    const result = new Map();
+    for (const cls of classes) {
+      result.set(cls, { labels, data: sortedHours.map(([_, e]) => e.counts.get(cls) || 0) });
+    }
+    return result;
+  }
+
+  function destroyClassCharts() {
+    for (let c of classChartInstances.values()) if (c) c.destroy();
+    classChartInstances.clear();
+  }
+
+  function renderClassCharts(records) {
+    const container = document.getElementById('classChartsContainer');
+    if (!container) return;
+    destroyClassCharts();
+    if (!records.length) { container.innerHTML = `<div class="empty-message">📊 No hay datos para mostrar.</div>`; return; }
+    const classSeries = getClassTimeSeriesData(records);
+    container.innerHTML = '';
+    for (const [className, { labels, data }] of classSeries.entries()) {
+      const iconInfo = getWeatherMeta(className);
+      const niceName = className.charAt(0).toUpperCase() + className.slice(1);
+      const cardDiv = document.createElement('div');
+      cardDiv.className = 'class-chart-card';
+      const canvasId = `chart-${className.replace(/\s/g, '')}`;
+      cardDiv.innerHTML = `
+        <h3><i class="${iconInfo.icon}" style="color:${iconInfo.color}"></i> ${niceName}</h3>
+        <canvas id="${canvasId}" width="400" height="200" style="max-width:100%; height:200px;"></canvas>
+        <div class="auto-badge" style="margin-top:8px;text-align:center;">📈 Evolución por hora</div>
+      `;
+      container.appendChild(cardDiv);
+      const canvasElem = document.getElementById(canvasId);
+      if (canvasElem) {
+        const newChart = new Chart(canvasElem.getContext('2d'), {
+          type: 'line',
+          data: {
+            labels,
+            datasets: [{
+              label: `Frecuencia (${niceName})`,
+              data,
+              borderColor: iconInfo.color,
+              backgroundColor: iconInfo.color + '30',
+              borderWidth: 2, fill: true, tension: 0.2,
+              pointBackgroundColor: iconInfo.color, pointRadius: 3, pointHoverRadius: 6
+            }]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: true,
+            scales: {
+              y: { beginAtZero: true, title: { display: true, text: 'Cantidad', font: { size: 10 } }, grid: { color: '#e9ecef' } },
+              x: { title: { display: true, text: 'Hora local', font: { size: 10 } }, ticks: { maxRotation: 35, autoSkip: true } }
+            },
+            plugins: { legend: { position: 'top' } }
+          }
+        });
+        classChartInstances.set(className, newChart);
+      }
+    }
+  }
+
+  // ══════════════════════════════════════════════
+  //  DETECTIONS LIST — con imagen real del bucket
+  // ══════════════════════════════════════════════
+  function renderDetectionsList(records) {
+    const container = document.getElementById('detectionsList');
+    if (!container) return;
+
+    if (!records.length) {
+      container.innerHTML = `<div class="empty-message"><i class="fas fa-cloud-moon"></i> No hay detecciones en las últimas 12 horas.</div>`;
+      return;
+    }
+
+    const recent = records.slice(0, 40);
+    container.innerHTML = '';
+
+    for (const det of recent) {
+      const meta        = getWeatherMeta(det.detected_class);
+      const confPercent = (det.confidence * 100).toFixed(1);
+      const formattedDate = new Date(det.recorded_at).toLocaleString('es-ES', { dateStyle: 'medium', timeStyle: 'short' });
+      const niceName    = det.detected_class.charAt(0).toUpperCase() + det.detected_class.slice(1);
+
+      const card = document.createElement('div');
+      card.className = 'detection-item';
+      card.style.borderTopColor = meta.color;
+
+      // Bloque de imagen: real si hay image_url, fallback si no
+      let imgBlock;
+      if (det.image_url) {
+        imgBlock = `
+          <div class="detection-img-wrap">
+            <img src="${det.image_url}"
+                 alt="Detección ${niceName}"
+                 loading="lazy"
+                 onerror="this.parentElement.innerHTML='<div class=\\'detection-icon-fallback\\'><i class=\\'${meta.icon}\\' style=\\'color:${meta.color}\\'></i></div>'">
+            <span class="img-class-badge">
+              <i class="${meta.icon}"></i> ${niceName}
+            </span>
+          </div>`;
+      } else {
+        imgBlock = `
+          <div class="detection-img-wrap" style="background:${meta.bgLight};">
+            <div class="detection-icon-fallback">
+              <i class="${meta.icon}" style="color:${meta.color};"></i>
+            </div>
+          </div>`;
+      }
+
+      card.innerHTML = `
+        ${imgBlock}
+        <div class="detection-info">
+          <div class="detection-class" style="color:${meta.color};">${niceName}</div>
+          <div class="confidence-bar-container">
+            <div class="confidence-fill" style="width:${confPercent}%; background:${meta.color};"></div>
+          </div>
+          <div class="confidence-text">🔍 Confianza: ${confPercent}%</div>
+          <div class="timestamp"><i class="far fa-calendar-alt"></i> ${formattedDate}</div>
+          <span class="station-id"><i class="fas fa-microchip"></i> ${det.station_id || 'estación'}</span>
+        </div>`;
+
+      container.appendChild(card);
+    }
+
+    if (records.length > 40) {
+      const extra = document.createElement('div');
+      extra.className = 'empty-message';
+      extra.innerHTML = `<i class="fas fa-ellipsis-h"></i> + ${records.length - 40} detecciones adicionales en el periodo`;
+      container.appendChild(extra);
+    }
+  }
+
+  // ══════════════════════════════════════════════
+  //  REFRESH PRINCIPAL
+  // ══════════════════════════════════════════════
+  async function refreshDashboard() {
+    if (isLoading) return;
+    isLoading = true;
+    const btn = document.getElementById('manualRefreshBtn');
+    const orig = btn?.innerHTML;
+    if (btn) btn.innerHTML = '<i class="fas fa-spinner fa-pulse"></i> Cargando...';
+    try {
+      const records = await fetchDetections();
+      document.getElementById('lastUpdateTime').innerText = new Date().toLocaleTimeString('es-ES');
+      renderGeneralChart(records);
+      renderClassCharts(records);
+      renderDetectionsList(records);
+    } catch (err) {
+      console.error('Error refrescando dashboard:', err);
+      document.getElementById('detectionsList').innerHTML =
+        `<div class="empty-message">❌ Error al cargar datos: ${err.message}. Verifica las credenciales y permisos RLS.</div>`;
+    } finally {
+      isLoading = false;
+      if (btn) btn.innerHTML = orig || '<i class="fas fa-sync-alt"></i> Actualizar';
+    }
+  }
+
+  // ══════════════════════════════════════════════
+  //  ARRANQUE
+  // ══════════════════════════════════════════════
+  window.addEventListener('DOMContentLoaded', async () => {
+    if (!initSupabase()) return;
+    await refreshDashboard();
+    refreshInterval = setInterval(refreshDashboard, 30000);
+    document.getElementById('manualRefreshBtn')?.addEventListener('click', () => refreshDashboard());
+  });
+</script>
+</body>
+</html>
