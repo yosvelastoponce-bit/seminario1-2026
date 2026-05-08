@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Tráfico en Vivo | Tablero Inteligente</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0b1120 0%, #1a2332 100%);
+            color: #e2e8f0;
+            padding: 1.5rem;
+            min-height: 100vh;
+        }
+        .container { max-width: 1400px; margin: 0 auto; }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(120deg, #3b82f6, #8b5cf6);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+        .badge {
+            background: #1e293b;
+            padding: 0.5rem 1.2rem;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            border: 1px solid #334155;
+        }
+        .badge i { margin-right: 8px; color: #3b82f6; }
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        .card {
+            background: #1e293b;
+            border-radius: 28px;
+            padding: 1.2rem;
+            border: 1px solid #334155;
+            transition: transform 0.2s;
+        }
+        .card:hover { transform: translateY(-4px); background: #2d3a5e; }
+        .card-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #94a3b8;
+            margin-bottom: 0.5rem;
+        }
+        .card-value {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: white;
+        }
+        .dashboard-row {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 1.5rem;
+            margin-bottom: 1.8rem;
+        }
+        .chart-box, .history-box {
+            background: #1e293b;
+            border-radius: 28px;
+            padding: 1.2rem;
+            border: 1px solid #334155;
+        }
+        .chart-box h3, .history-box h3 {
+            font-size: 1rem;
+            margin-bottom: 1rem;
+            color: #facc15;
+        }
+        canvas { max-height: 280px; width: 100%; }
+        .events-section {
+            background: #1e293b;
+            border-radius: 28px;
+            padding: 1.2rem;
+            margin-top: 0.5rem;
+            border: 1px solid #334155;
+        }
+        .events-section h3 {
+            font-size: 1rem;
+            margin-bottom: 1rem;
+            color: #facc15;
+        }
+        .table-responsive { overflow-x: auto; max-height: 300px; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+        th, td { text-align: left; padding: 10px 6px; border-bottom: 1px solid #334155; }
+        th { color: #facc15; }
+        td { color: #cbd5e1; }
+        .footer-note { text-align: center; margin-top: 2rem; font-size: 0.7rem; color: #64748b; }
+        .refresh-icon { animation: spin 0.6s linear; }
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        @media (max-width: 780px) { .dashboard-row { grid-template-columns: 1fr; } body { padding: 1rem; } }
+        .error-msg { background: #7f1a1a; padding: 0.5rem; border-radius: 12px; text-align: center; margin-bottom: 1rem; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1><i class="fas fa-car" style="color:#3b82f6;"></i> Control de Tráfico · Tablero en Vivo</h1>
+        <div class="badge"><i class="fas fa-sync-alt" id="refreshIcon"></i> Actualización cada 3s</div>
+    </div>
+
+    <!-- Tarjetas KPI: incluye total del día y total histórico -->
+    <div class="kpi-grid">
+        <div class="card">
+            <div class="card-title"><i class="fas fa-calendar-day"></i> Vehículos únicos (HOY)</div>
+            <div class="card-value" id="totalUnicosHoy">0</div>
+        </div>
+        <div class="card">
+            <div class="card-title"><i class="fas fa-chart-simple"></i> Total histórico</div>
+            <div class="card-value" id="totalHistorico">0</div>
+        </div>
+        <div class="card">
+            <div class="card-title"><i class="fas fa-car"></i> Coches (hoy)</div>
+            <div class="card-value" id="totalCars">0</div>
+        </div>
+        <div class="card">
+            <div class="card-title"><i class="fas fa-truck"></i> Camiones (hoy)</div>
+            <div class="card-value" id="totalTrucks">0</div>
+        </div>
+        <div class="card">
+            <div class="card-title"><i class="fas fa-motorcycle"></i> Motos (hoy)</div>
+            <div class="card-value" id="totalMotorcycles">0</div>
+        </div>
+        <div class="card">
+            <div class="card-title"><i class="fas fa-bus"></i> Buses (hoy)</div>
+            <div class="card-value" id="totalBuses">0</div>
+        </div>
+    </div>
+
+    <!-- Gráficos -->
+    <div class="dashboard-row">
+        <div class="chart-box">
+            <h3><i class="fas fa-chart-bar"></i> Distribución por tipo (hoy)</h3>
+            <canvas id="tipoChart" width="400" height="250"></canvas>
+        </div>
+        <div class="history-box">
+            <h3><i class="fas fa-chart-line"></i> Evolución últimos 7 días</h3>
+            <canvas id="historyChart" width="400" height="250"></canvas>
+        </div>
+    </div>
+
+    <!-- Tabla de eventos recientes -->
+    <div class="events-section">
+        <h3><i class="fas fa-clock"></i> Últimos eventos detectados</h3>
+        <div class="table-responsive">
+            <table id="eventosTable">
+                <thead><tr><th>Fecha/Hora</th><th>Track ID</th><th>Vehículo</th><th>Confianza</th><th>Bounding Box</th></tr></thead>
+                <tbody id="tablaEventos"><tr><td colspan="5">Cargando...</td></tr></tbody>
+            </table>
+        </div>
+    </div>
+    <div class="footer-note">
+        <i class="fas fa-database"></i> Datos desde Supabase · El contador único por día se actualiza automáticamente.
+    </div>
+</div>
+
+<script>
+    const SUPABASE_URL = "https://vvsbwpjxwdpzuepwccug.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZ2c2J3cGp4d2RwenVlcHdjY3VnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI3NDQ0MTksImV4cCI6MjA4ODMyMDQxOX0.Jp5Eig_KtEkl5U-pFJMbTp1Eo55d-45OZi6j0Wr_GCI";
+    const TABLE_SUMMARY = "traffic_daily_summary";
+    const TABLE_EVENTS = "traffic_events";
+
+    let tipoChart = null, historyChart = null;
+
+    async function fetchResumenDiario(fecha) {
+        const url = `${SUPABASE_URL}/rest/v1/${TABLE_SUMMARY}?date=eq.${fecha}&select=*`;
+        const resp = await fetch(url, { headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": `Bearer ${SUPABASE_ANON_KEY}` } });
+        if (!resp.ok) return null;
+        const data = await resp.json();
+        return data.length ? data[0] : null;
+    }
+
+    async function fetchTotalHistorico() {
+        const url = `${SUPABASE_URL}/rest/v1/${TABLE_SUMMARY}?select=total_unique_vehicles`;
+        const resp = await fetch(url, { headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": `Bearer ${SUPABASE_ANON_KEY}` } });
+        if (!resp.ok) return 0;
+        const data = await resp.json();
+        return data.reduce((sum, row) => sum + (row.total_unique_vehicles || 0), 0);
+    }
+
+    async function fetchUltimos7Dias() {
+        const hoy = new Date();
+        const fechas = [];
+        for (let i = 6; i >= 0; i--) {
+            let d = new Date(hoy);
+            d.setDate(hoy.getDate() - i);
+            fechas.push(d.toISOString().slice(0,10));
+        }
+        const url = `${SUPABASE_URL}/rest/v1/${TABLE_SUMMARY}?select=date,total_unique_vehicles&order=date.asc`;
+        const resp = await fetch(url, { headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": `Bearer ${SUPABASE_ANON_KEY}` } });
+        if (!resp.ok) return [];
+        const data = await resp.json();
+        const map = new Map(data.map(d => [d.date, d.total_unique_vehicles]));
+        return fechas.map(fecha => ({ date: fecha, total: map.get(fecha) || 0 }));
+    }
+
+    async function fetchUltimosEventos() {
+        const url = `${SUPABASE_URL}/rest/v1/${TABLE_EVENTS}?order=timestamp.desc&limit=20`;
+        const resp = await fetch(url, { headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": `Bearer ${SUPABASE_ANON_KEY}` } });
+        if (!resp.ok) return [];
+        return await resp.json();
+    }
+
+    async function updateDashboard() {
+        const today = new Date().toISOString().slice(0,10);
+        const hoy = await fetchResumenDiario(today);
+        const historico = await fetchTotalHistorico();
+        const evolucion = await fetchUltimos7Dias();
+        const eventos = await fetchUltimosEventos();
+
+        // Actualizar tarjetas
+        document.getElementById("totalUnicosHoy").innerText = hoy?.total_unique_vehicles ?? 0;
+        document.getElementById("totalHistorico").innerText = historico;
+        document.getElementById("totalCars").innerText = hoy?.total_cars ?? 0;
+        document.getElementById("totalTrucks").innerText = hoy?.total_trucks ?? 0;
+        document.getElementById("totalMotorcycles").innerText = hoy?.total_motorcycles ?? 0;
+        document.getElementById("totalBuses").innerText = hoy?.total_buses ?? 0;
+
+        // Gráfico de barras por tipo (hoy)
+        const tipoData = [hoy?.total_cars || 0, hoy?.total_trucks || 0, hoy?.total_buses || 0, hoy?.total_motorcycles || 0];
+        if (tipoChart) {
+            tipoChart.data.datasets[0].data = tipoData;
+            tipoChart.update();
+        } else {
+            const ctx = document.getElementById('tipoChart').getContext('2d');
+            tipoChart = new Chart(ctx, {
+                type: 'bar',
+                data: { labels: ["Coches","Camiones","Buses","Motos"], datasets: [{ label: 'Vehículos hoy', data: tipoData, backgroundColor: '#3b82f6' }] },
+                options: { responsive: true }
+            });
+        }
+
+        // Gráfico de línea evolución 7 días
+        const labels = evolucion.map(e => e.date.slice(5));
+        const values = evolucion.map(e => e.total);
+        if (historyChart) {
+            historyChart.data.labels = labels;
+            historyChart.data.datasets[0].data = values;
+            historyChart.update();
+        } else {
+            const ctx = document.getElementById('historyChart').getContext('2d');
+            historyChart = new Chart(ctx, {
+                type: 'line',
+                data: { labels, datasets: [{ label: 'Vehículos únicos por día', data: values, borderColor: '#f97316', backgroundColor: 'rgba(249,115,22,0.1)', fill: true }] },
+                options: { responsive: true }
+            });
+        }
+
+        // Tabla de eventos (si existen)
+        const tbody = document.getElementById("tablaEventos");
+        if (!eventos.length) {
+            tbody.innerHTML = '<tr><td colspan="5">⚠️ No hay eventos individuales registrados. Solo resumen diario.</td></tr>';
+        } else {
+            tbody.innerHTML = "";
+            eventos.forEach(ev => {
+                const row = tbody.insertRow();
+                row.insertCell(0).innerText = new Date(ev.timestamp).toLocaleString();
+                row.insertCell(1).innerText = ev.track_id;
+                row.insertCell(2).innerText = ev.vehicle_class;
+                row.insertCell(3).innerText = ev.confidence ? ev.confidence.toFixed(2) : 'N/A';
+                let bbox = ev.bbox;
+                if (typeof bbox === 'string') bbox = JSON.parse(bbox);
+                row.insertCell(4).innerText = `(${bbox.x1},${bbox.y1}) → (${bbox.x2},${bbox.y2})`;
+            });
+        }
+        document.getElementById("refreshIcon").classList.add("refresh-icon");
+        setTimeout(() => document.getElementById("refreshIcon").classList.remove("refresh-icon"), 400);
+    }
+
+    setInterval(updateDashboard, 3000);
+    updateDashboard();
+</script>
+</body>
+</html>

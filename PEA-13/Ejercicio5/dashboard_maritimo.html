@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Maritime Traffic Control</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+/* ── Google Fonts ── */
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@300;400;600;700&display=swap');
+
+/* ── Variables ── */
+:root {
+  --bg:        #020d18;
+  --panel:     #03111f;
+  --border:    #0a2a3f;
+  --accent:    #00e5ff;
+  --north:     #00ff88;
+  --south:     #ff3b6b;
+  --east:      #ff9f1c;
+  --static:    #4a5568;
+  --text:      #a8d8ea;
+  --text-dim:  #3a6a82;
+  --glow:      0 0 20px rgba(0,229,255,.25);
+  --glow-n:    0 0 16px rgba(0,255,136,.4);
+  --glow-s:    0 0 16px rgba(255,59,107,.4);
+  --mono:      'Share Tech Mono', monospace;
+  --sans:      'Rajdhani', sans-serif;
+}
+
+/* ── Reset ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 14px; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── Background grid effect ── */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image:
+    linear-gradient(rgba(0,229,255,.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,229,255,.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── Scan-line overlay ── */
+body::after {
+  content: '';
+  position: fixed; inset: 0;
+  background: repeating-linear-gradient(
+    0deg, transparent, transparent 2px,
+    rgba(0,0,0,.04) 2px, rgba(0,0,0,.04) 4px
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── Layout ── */
+.wrapper { position: relative; z-index: 1; max-width: 1600px; margin: 0 auto; padding: 20px; }
+
+/* ── Header ── */
+header {
+  display: flex; align-items: center; justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 16px; margin-bottom: 24px;
+}
+.logo {
+  display: flex; align-items: center; gap: 14px;
+}
+.logo-icon {
+  width: 44px; height: 44px;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+  box-shadow: var(--glow);
+  animation: pulse-border 3s ease-in-out infinite;
+}
+@keyframes pulse-border {
+  0%,100% { box-shadow: var(--glow); }
+  50%      { box-shadow: 0 0 32px rgba(0,229,255,.5); }
+}
+.logo-text { font-size: 1.6rem; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: #fff; }
+.logo-sub   { font-family: var(--mono); font-size: .7rem; color: var(--text-dim); letter-spacing: 2px; }
+
+/* ── Status bar ── */
+#status-bar {
+  display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap;
+}
+.status-pill {
+  font-family: var(--mono); font-size: .68rem; letter-spacing: 1px;
+  padding: 4px 12px; border-radius: 20px;
+  border: 1px solid var(--border);
+}
+.status-pill.live   { border-color: var(--north); color: var(--north); animation: blink 1.4s step-end infinite; }
+.status-pill.error  { border-color: var(--south); color: var(--south); }
+.status-pill.idle   { border-color: var(--text-dim); color: var(--text-dim); }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+/* ── KPI row ── */
+.kpi-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 14px; margin-bottom: 20px;
+}
+.kpi {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 18px 20px;
+  position: relative; overflow: hidden;
+  transition: border-color .3s, box-shadow .3s;
+}
+.kpi:hover { border-color: var(--accent); box-shadow: var(--glow); }
+.kpi::before {
+  content: ''; position: absolute; top: 0; left: 0;
+  width: 3px; height: 100%;
+}
+.kpi.north::before { background: var(--north); box-shadow: var(--glow-n); }
+.kpi.south::before { background: var(--south); box-shadow: var(--glow-s); }
+.kpi.total::before { background: var(--accent); }
+.kpi.ratio::before { background: var(--east); }
+.kpi.sessions::before { background: #9b5de5; }
+.kpi-label { font-size: .68rem; letter-spacing: 2px; color: var(--text-dim); text-transform: uppercase; margin-bottom: 8px; }
+.kpi-value {
+  font-family: var(--mono); font-size: 2.4rem; font-weight: 400;
+  line-height: 1; transition: color .3s;
+}
+.kpi.north .kpi-value { color: var(--north); text-shadow: var(--glow-n); }
+.kpi.south .kpi-value { color: var(--south); text-shadow: var(--glow-s); }
+.kpi.total .kpi-value { color: var(--accent); }
+.kpi.ratio .kpi-value { color: var(--east); }
+.kpi.sessions .kpi-value { color: #9b5de5; }
+.kpi-sub { font-size: .65rem; color: var(--text-dim); margin-top: 6px; font-family: var(--mono); }
+
+/* ── Main grid ── */
+.main-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 360px;
+  grid-template-rows: auto auto;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+/* ── Panel base ── */
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 18px;
+  position: relative;
+}
+.panel-title {
+  font-size: .7rem; letter-spacing: 3px; color: var(--text-dim);
+  text-transform: uppercase; margin-bottom: 14px;
+  display: flex; align-items: center; gap: 8px;
+}
+.panel-title::before {
+  content: ''; width: 8px; height: 8px; border-radius: 50%;
+  background: var(--accent); box-shadow: var(--glow);
+  flex-shrink: 0;
+}
+
+/* ── Chart containers ── */
+.chart-wrap { position: relative; height: 240px; }
+
+/* ── Live feed table ── */
+#feed-table {
+  width: 100%; border-collapse: collapse;
+  font-family: var(--mono); font-size: .68rem;
+}
+#feed-table th {
+  color: var(--text-dim); letter-spacing: 2px; text-align: left;
+  border-bottom: 1px solid var(--border);
+  padding: 6px 8px; font-weight: 400;
+}
+#feed-table td { padding: 5px 8px; border-bottom: 1px solid rgba(10,42,63,.5); }
+#feed-table tbody tr { transition: background .15s; }
+#feed-table tbody tr:hover { background: rgba(0,229,255,.04); }
+.dir-north { color: var(--north); }
+.dir-south { color: var(--south); }
+.dir-other { color: var(--east); }
+
+/* ── Session selector ── */
+#session-list { display: flex; flex-direction: column; gap: 6px; max-height: 300px; overflow-y: auto; }
+.session-item {
+  background: rgba(3,17,31,.8);
+  border: 1px solid var(--border);
+  border-radius: 6px; padding: 8px 12px;
+  cursor: pointer; transition: border-color .2s;
+  font-family: var(--mono); font-size: .68rem;
+}
+.session-item:hover { border-color: var(--accent); }
+.session-item.active { border-color: var(--accent); background: rgba(0,229,255,.06); }
+.session-item .sid { color: var(--accent); font-weight: 700; }
+.session-item .smeta { color: var(--text-dim); margin-top: 3px; }
+
+/* ── Bottom row ── */
+.bottom-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+/* ── Timeline scroll area ── */
+.feed-wrap { max-height: 200px; overflow-y: auto; }
+.feed-wrap::-webkit-scrollbar { width: 4px; }
+.feed-wrap::-webkit-scrollbar-track { background: transparent; }
+.feed-wrap::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+/* ── Radar canvas ── */
+#radar-canvas {
+  display: block; margin: 0 auto;
+  border-radius: 50%; border: 1px solid var(--border);
+}
+
+/* ── Donut label ── */
+.donut-center {
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%,-50%);
+  text-align: center; pointer-events: none;
+}
+.donut-center .big { font-family: var(--mono); font-size: 1.8rem; color: var(--accent); }
+.donut-center .small { font-size: .65rem; color: var(--text-dim); letter-spacing: 2px; }
+
+/* ── Responsive ── */
+@media (max-width: 1100px) {
+  .main-grid { grid-template-columns: 1fr 1fr; }
+  .main-grid .panel:nth-child(3) { grid-column: 1 / -1; }
+}
+@media (max-width: 700px) {
+  .main-grid, .bottom-row { grid-template-columns: 1fr; }
+}
+
+/* ── Animate in ── */
+.panel, .kpi { animation: fade-up .5s ease both; }
+.kpi:nth-child(1) { animation-delay: .05s }
+.kpi:nth-child(2) { animation-delay: .10s }
+.kpi:nth-child(3) { animation-delay: .15s }
+.kpi:nth-child(4) { animation-delay: .20s }
+.kpi:nth-child(5) { animation-delay: .25s }
+@keyframes fade-up {
+  from { opacity:0; transform:translateY(16px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+  <!-- ── Header (sin panel de configuración) ── -->
+  <header>
+    <div class="logo">
+      <div class="logo-icon">🚢</div>
+      <div>
+        <div class="logo-text">Maritime Traffic Control</div>
+        <div class="logo-sub">SISTEMA DE MONITOREO EN TIEMPO REAL — OBB DETECTION</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ── Status bar ── -->
+  <div id="status-bar">
+    <div class="status-pill idle" id="pill-conn">● CONECTANDO...</div>
+    <div class="status-pill idle" id="pill-rt">TIEMPO REAL: ON</div>
+    <div class="status-pill idle" id="pill-last">ÚLTIMA ACTUALIZACIÓN: —</div>
+    <div class="status-pill idle" id="pill-frames">FRAMES EN BD: 0</div>
+  </div>
+
+  <!-- ── KPIs ── -->
+  <div class="kpi-row">
+    <div class="kpi north">
+      <div class="kpi-label">↑ Barcos al Norte</div>
+      <div class="kpi-value" id="k-north">—</div>
+      <div class="kpi-sub" id="k-north-sub">esta sesión</div>
+    </div>
+    <div class="kpi south">
+      <div class="kpi-label">↓ Barcos al Sur</div>
+      <div class="kpi-value" id="k-south">—</div>
+      <div class="kpi-sub" id="k-south-sub">esta sesión</div>
+    </div>
+    <div class="kpi total">
+      <div class="kpi-label">⊕ Total Detecciones</div>
+      <div class="kpi-value" id="k-total">—</div>
+      <div class="kpi-sub" id="k-total-sub">histórico global</div>
+    </div>
+    <div class="kpi ratio">
+      <div class="kpi-label">⇅ Ratio N/S</div>
+      <div class="kpi-value" id="k-ratio">—</div>
+      <div class="kpi-sub">norte / sur</div>
+    </div>
+    <div class="kpi sessions">
+      <div class="kpi-label">◈ Sesiones</div>
+      <div class="kpi-value" id="k-sessions">—</div>
+      <div class="kpi-sub">registradas</div>
+    </div>
+  </div>
+
+  <!-- ── Main grid ── -->
+  <div class="main-grid">
+
+    <!-- Línea de tiempo Norte/Sur por frame -->
+    <div class="panel">
+      <div class="panel-title">Flujo Norte/Sur — Últimos 60 Frames</div>
+      <div class="chart-wrap">
+        <canvas id="chart-line"></canvas>
+      </div>
+    </div>
+
+    <!-- Donut distribución -->
+    <div class="panel">
+      <div class="panel-title">Distribución Direccional</div>
+      <div class="chart-wrap" style="position:relative">
+        <canvas id="chart-donut"></canvas>
+        <div class="donut-center">
+          <div class="big" id="donut-total">—</div>
+          <div class="small">TOTAL</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sesiones -->
+    <div class="panel">
+      <div class="panel-title">Sesiones Activas / Históricas</div>
+      <div id="session-list"><p style="color:var(--text-dim);font-size:.7rem;font-family:var(--mono)">Sin conexión...</p></div>
+    </div>
+
+  </div>
+
+  <!-- ── Bottom row ── -->
+  <div class="bottom-row">
+
+    <!-- Radar de actividad -->
+    <div class="panel">
+      <div class="panel-title">Radar de Actividad — Barcos por Hora</div>
+      <div class="chart-wrap">
+        <canvas id="chart-bar"></canvas>
+      </div>
+    </div>
+
+    <!-- Feed en vivo -->
+    <div class="panel">
+      <div class="panel-title">Feed en Tiempo Real</div>
+      <div class="feed-wrap">
+        <table id="feed-table">
+          <thead>
+            <tr>
+              <th>HORA</th>
+              <th>SESIÓN</th>
+              <th>FRAME</th>
+              <th>↑ NORTE</th>
+              <th>↓ SUR</th>
+              <th>TOTAL</th>
+            </tr>
+          </thead>
+          <tbody id="feed-body">
+            <tr><td colspan="6" style="color:var(--text-dim);text-align:center;padding:20px">Sin datos</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+</div><!-- /wrapper -->
+
+<script>
+// =====================================================================
+//  CREDENCIALES FIJAS (CAMBIA AQUÍ)
+// =====================================================================
+const SUPABASE_URL = "https://vvsbwpjxwdpzuepwccug.supabase.co";   // <-- REEMPLAZAR
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZ2c2J3cGp4d2RwenVlcHdjY3VnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI3NDQ0MTksImV4cCI6MjA4ODMyMDQxOX0.Jp5Eig_KtEkl5U-pFJMbTp1Eo55d-45OZi6j0Wr_GCI";                 // <-- REEMPLAZAR
+// =====================================================================
+
+const REFRESH_MS   = 4000;
+const FEED_MAX     = 60;
+const LINE_POINTS  = 60;
+
+let supabaseClient = null;
+let refreshTimer   = null;
+let selectedSession = null;
+
+// ── Chart.js defaults ───────────────────────────────────────────────
+Chart.defaults.color           = '#3a6a82';
+Chart.defaults.borderColor     = '#0a2a3f';
+Chart.defaults.font.family     = "'Share Tech Mono', monospace";
+Chart.defaults.font.size       = 11;
+
+// =====================================================================
+//  CHARTS
+// =====================================================================
+// — Línea Norte/Sur —
+const ctxLine = document.getElementById('chart-line').getContext('2d');
+const lineChart = new Chart(ctxLine, {
+  type: 'line',
+  data: {
+    labels: [],
+    datasets: [
+      {
+        label: 'Norte',
+        data: [], borderColor: '#00ff88', backgroundColor: 'rgba(0,255,136,.08)',
+        tension: 0.4, fill: true, pointRadius: 2, pointHoverRadius: 5,
+        borderWidth: 2,
+      },
+      {
+        label: 'Sur',
+        data: [], borderColor: '#ff3b6b', backgroundColor: 'rgba(255,59,107,.08)',
+        tension: 0.4, fill: true, pointRadius: 2, pointHoverRadius: 5,
+        borderWidth: 2,
+      },
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false, animation: { duration: 300 },
+    plugins: {
+      legend: { position: 'top', labels: { usePointStyle: true, padding: 16 } },
+      tooltip: { mode: 'index', intersect: false },
+    },
+    scales: {
+      x: { grid: { color: '#0a2a3f' }, ticks: { maxTicksLimit: 8, maxRotation: 0 } },
+      y: { grid: { color: '#0a2a3f' }, beginAtZero: true, ticks: { stepSize: 1 } },
+    }
+  }
+});
+
+// — Donut —
+const ctxDonut = document.getElementById('chart-donut').getContext('2d');
+const donutChart = new Chart(ctxDonut, {
+  type: 'doughnut',
+  data: {
+    labels: ['Norte', 'Sur', 'Este/Oeste', 'Estático'],
+    datasets: [{
+      data: [0, 0, 0, 0],
+      backgroundColor: ['#00ff88','#ff3b6b','#ff9f1c','#4a5568'],
+      borderColor:     ['#020d18'],
+      borderWidth: 3,
+      hoverOffset: 8,
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false, cutout: '68%',
+    animation: { duration: 400 },
+    plugins: {
+      legend: {
+        position: 'bottom',
+        labels: { usePointStyle: true, padding: 12, font: { size: 10 } }
+      },
+      tooltip: {
+        callbacks: {
+          label: ctx => ` ${ctx.label}: ${ctx.parsed} (${
+            Math.round(ctx.parsed / ctx.dataset.data.reduce((a,b)=>a+b,0)*100) || 0
+          }%)`
+        }
+      }
+    }
+  }
+});
+
+// — Barras por hora —
+const ctxBar = document.getElementById('chart-bar').getContext('2d');
+const barChart = new Chart(ctxBar, {
+  type: 'bar',
+  data: {
+    labels: [],
+    datasets: [
+      {
+        label: 'Norte', data: [],
+        backgroundColor: 'rgba(0,255,136,.7)', borderColor: '#00ff88', borderWidth: 1,
+      },
+      {
+        label: 'Sur', data: [],
+        backgroundColor: 'rgba(255,59,107,.7)', borderColor: '#ff3b6b', borderWidth: 1,
+      },
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    animation: { duration: 400 },
+    plugins: { legend: { position: 'top', labels: { usePointStyle: true } } },
+    scales: {
+      x: { stacked: false, grid: { color: '#0a2a3f' } },
+      y: { stacked: false, grid: { color: '#0a2a3f' }, beginAtZero: true, ticks: { stepSize: 1 } },
+    }
+  }
+});
+
+// =====================================================================
+//  CONEXIÓN AUTOMÁTICA
+// =====================================================================
+async function initSupabase() {
+  if (!SUPABASE_URL || SUPABASE_URL === "https://TU_PROYECTO.supabase.co") {
+    setPill('pill-conn', 'error', '● ERROR: Reemplaza SUPABASE_URL en el código');
+    return false;
+  }
+  if (!SUPABASE_ANON_KEY || SUPABASE_ANON_KEY === "TU_ANON_KEY") {
+    setPill('pill-conn', 'error', '● ERROR: Reemplaza SUPABASE_ANON_KEY en el código');
+    return false;
+  }
+  try {
+    supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const { error } = await supabaseClient
+      .from('maritime_traffic').select('id').limit(1);
+    if (error) throw error;
+    setPill('pill-conn', 'live', '● EN LÍNEA');
+    setPill('pill-rt',   'live', 'TIEMPO REAL: ON');
+    startPolling();
+    return true;
+  } catch (e) {
+    setPill('pill-conn', 'error', '● ERROR: ' + e.message.slice(0,40));
+    return false;
+  }
+}
+
+// =====================================================================
+//  POLLING
+// =====================================================================
+function startPolling() {
+  if (refreshTimer) clearInterval(refreshTimer);
+  fetchAll();
+  refreshTimer = setInterval(fetchAll, REFRESH_MS);
+}
+
+async function fetchAll() {
+  if (!supabaseClient) return;
+  try {
+    await Promise.all([
+      fetchKPIs(),
+      fetchSessions(),
+      fetchLineData(),
+      fetchFeed(),
+      fetchBarData(),
+    ]);
+    setPill('pill-last', 'idle', 'ACTUALIZADO: ' + new Date().toLocaleTimeString('es'));
+  } catch(e) {
+    console.error(e);
+    setPill('pill-last', 'error', 'ERROR AL ACTUALIZAR');
+  }
+}
+
+// ── KPIs globales ────────────────────────────────────────────────────
+async function fetchKPIs() {
+  const { data, error } = await supabaseClient
+    .from('maritime_traffic')
+    .select('ships_north, ships_south, total_ships, session_id');
+  if (error) throw error;
+
+  const north    = sum(data, 'ships_north');
+  const south    = sum(data, 'ships_south');
+  const total    = sum(data, 'total_ships');
+  const sessions = new Set(data.map(r => r.session_id)).size;
+  const ratio    = south > 0 ? (north / south).toFixed(2) : (north > 0 ? '∞' : '—');
+
+  setText('k-north',    north);
+  setText('k-south',    south);
+  setText('k-total',    total);
+  setText('k-ratio',    ratio);
+  setText('k-sessions', sessions);
+  setText('pill-frames', `FRAMES EN BD: ${data.length}`);
+
+  donutChart.data.datasets[0].data = [north, south, 0, 0];
+  donutChart.update();
+  setText('donut-total', total);
+
+  if (selectedSession) {
+    const s = data.filter(r => r.session_id === selectedSession);
+    setText('k-north-sub', `sesión: ${sum(s,'ships_north')}`);
+    setText('k-south-sub', `sesión: ${sum(s,'ships_south')}`);
+  } else {
+    setText('k-north-sub', `global: ${north}`);
+    setText('k-south-sub', `global: ${south}`);
+    if (sessions > 0 && data.length > 0) {
+      const { data: ses } = await supabaseClient
+        .from('maritime_sessions').select('session_id').order('started_at',{ascending:false}).limit(1);
+      if (ses && ses.length) selectedSession = ses[0].session_id;
+    }
+  }
+}
+
+// ── Sesiones ─────────────────────────────────────────────────────────
+async function fetchSessions() {
+  const { data, error } = await supabaseClient
+    .from('maritime_sessions')
+    .select('*')
+    .order('started_at', { ascending: false })
+    .limit(10);
+  if (error) throw error;
+
+  const list = document.getElementById('session-list');
+  if (!data.length) {
+    list.innerHTML = '<p style="color:var(--text-dim);font-size:.7rem;font-family:var(--mono)">Sin sesiones registradas.</p>';
+    return;
+  }
+  list.innerHTML = data.map(s => {
+    const start = new Date(s.started_at).toLocaleString('es');
+    const end   = s.ended_at ? new Date(s.ended_at).toLocaleTimeString('es') : '— activa';
+    const active = !s.ended_at ? ' 🟢' : '';
+    const sel    = s.session_id === selectedSession ? ' active' : '';
+    return `<div class="session-item${sel}" onclick="selectSession('${s.session_id}')">
+      <div class="sid">${s.session_id}${active}</div>
+      <div class="smeta">${start} → ${end}</div>
+      <div class="smeta">N:${s.total_north || 0} &nbsp; S:${s.total_south || 0} &nbsp; frames:${s.total_frames || 0} &nbsp; src:${s.source || '?'}</div>
+    </div>`;
+  }).join('');
+}
+
+// ── Línea Norte/Sur por frame ─────────────────────────────────────────
+async function fetchLineData() {
+  const q = supabaseClient
+    .from('maritime_traffic')
+    .select('frame_number, ships_north, ships_south, timestamp')
+    .order('timestamp', { ascending: false })
+    .limit(LINE_POINTS);
+  if (selectedSession) q.eq('session_id', selectedSession);
+  const { data, error } = await q;
+  if (error) throw error;
+
+  const rows  = [...data].reverse();
+  const labels = rows.map(r => {
+    const d = new Date(r.timestamp);
+    return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  });
+  lineChart.data.labels                    = labels;
+  lineChart.data.datasets[0].data          = rows.map(r => r.ships_north);
+  lineChart.data.datasets[1].data          = rows.map(r => r.ships_south);
+  lineChart.update();
+}
+
+// ── Feed tabla ────────────────────────────────────────────────────────
+async function fetchFeed() {
+  const { data, error } = await supabaseClient
+    .from('maritime_traffic')
+    .select('timestamp, session_id, frame_number, ships_north, ships_south, total_ships')
+    .order('timestamp', { ascending: false })
+    .limit(FEED_MAX);
+  if (error) throw error;
+
+  const tbody = document.getElementById('feed-body');
+  if (!data.length) {
+    tbody.innerHTML = '<tr><td colspan="6" style="color:var(--text-dim);text-align:center;padding:20px">Sin datos</td></tr>';
+    return;
+  }
+  tbody.innerHTML = data.map(r => {
+    const t    = new Date(r.timestamp).toLocaleTimeString('es');
+    const nCls = r.ships_north > 0 ? 'dir-north' : '';
+    const sCls = r.ships_south > 0 ? 'dir-south' : '';
+    return `<tr>
+      <td>${t}</td>
+      <td style="color:var(--accent)">${r.session_id}</td>
+      <td>${r.frame_number}</td>
+      <td class="${nCls}">${r.ships_north}</td>
+      <td class="${sCls}">${r.ships_south}</td>
+      <td>${r.total_ships}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ── Barras por hora ───────────────────────────────────────────────────
+async function fetchBarData() {
+  const since = new Date(Date.now() - 12*3600*1000).toISOString();
+  const { data, error } = await supabaseClient
+    .from('maritime_traffic')
+    .select('timestamp, ships_north, ships_south')
+    .gte('timestamp', since)
+    .order('timestamp', { ascending: true });
+  if (error) throw error;
+
+  const byHour = {};
+  data.forEach(r => {
+    const h = new Date(r.timestamp).getHours();
+    if (!byHour[h]) byHour[h] = { n: 0, s: 0 };
+    byHour[h].n += r.ships_north;
+    byHour[h].s += r.ships_south;
+  });
+
+  const hours = [];
+  const now   = new Date();
+  for (let i = 11; i >= 0; i--) {
+    const h = (now.getHours() - i + 24) % 24;
+    hours.push(h);
+  }
+
+  barChart.data.labels                = hours.map(h => `${pad(h)}:00`);
+  barChart.data.datasets[0].data      = hours.map(h => byHour[h]?.n || 0);
+  barChart.data.datasets[1].data      = hours.map(h => byHour[h]?.s || 0);
+  barChart.update();
+}
+
+// =====================================================================
+//  HELPERS
+// =====================================================================
+function selectSession(sid) {
+  selectedSession = sid;
+  fetchAll();
+}
+
+function setPill(id, cls, txt) {
+  const el = document.getElementById(id);
+  el.className = `status-pill ${cls}`;
+  el.textContent = txt;
+}
+
+function setText(id, val) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = val;
+}
+
+function sum(arr, key) {
+  return arr.reduce((a, r) => a + (r[key] || 0), 0);
+}
+
+function pad(n) { return String(n).padStart(2, '0'); }
+
+// ── Iniciar conexión al cargar la página ─────────────────────────────
+window.addEventListener('DOMContentLoaded', () => {
+  initSupabase();
+});
+</script>
+</body>
+</html>

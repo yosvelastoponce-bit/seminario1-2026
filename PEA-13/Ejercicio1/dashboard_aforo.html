@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Dashboard de Control de Aforo | Supabase</title>
+    <!-- Google Fonts + Font Awesome -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f5f7fc 0%, #eef2f8 100%);
+            padding: 2rem 1.5rem;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .header h1 {
+            font-size: 1.9rem;
+            font-weight: 700;
+            background: linear-gradient(120deg, #1e293b, #2d3a5e);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+        }
+
+        .badge {
+            background: white;
+            padding: 0.5rem 1.2rem;
+            border-radius: 40px;
+            font-weight: 500;
+            font-size: 0.85rem;
+            color: #1e293b;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.02);
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .badge i {
+            margin-right: 8px;
+            color: #3b82f6;
+        }
+
+        /* Tarjetas (kpi) */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(2px);
+            border-radius: 28px;
+            padding: 1.5rem;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.05), 0 0 0 1px rgba(0,0,0,0.02);
+            transition: transform 0.2s ease, box-shadow 0.2s;
+            border: 1px solid rgba(255,255,255,0.6);
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 25px 40px rgba(0, 0, 0, 0.08);
+        }
+
+        .card-title {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+            color: #5b6e8c;
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-value {
+            font-size: 2.8rem;
+            font-weight: 800;
+            color: #0f172a;
+            line-height: 1.2;
+        }
+
+        .card-unit {
+            font-size: 1rem;
+            font-weight: 500;
+            color: #5b6e8c;
+        }
+
+        .alert-status {
+            display: inline-block;
+            margin-top: 0.5rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            padding: 4px 12px;
+            border-radius: 30px;
+        }
+
+        .status-safe {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .status-warning {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        /* gráfico y tabla */
+        .dashboard-row {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 1.8rem;
+            margin-bottom: 2rem;
+        }
+
+        .chart-container {
+            background: white;
+            border-radius: 28px;
+            padding: 1.2rem;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.05);
+            border: 1px solid #eef2ff;
+        }
+
+        .chart-container h3, .table-container h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #1f2a44;
+        }
+
+        .table-container {
+            background: white;
+            border-radius: 28px;
+            padding: 1.2rem;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.05);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 12px 6px;
+            border-bottom: 1px solid #eef2f0;
+        }
+
+        th {
+            font-weight: 600;
+            color: #334155;
+        }
+
+        .badge-limit {
+            background: #eef2ff;
+            border-radius: 20px;
+            padding: 2px 10px;
+            font-weight: 500;
+            font-size: 0.75rem;
+        }
+
+        .badge-exceed {
+            background: #ffedd5;
+            color: #b45309;
+        }
+
+        .footer-note {
+            text-align: center;
+            margin-top: 2rem;
+            font-size: 0.75rem;
+            color: #6c7a91;
+        }
+
+        @media (max-width: 780px) {
+            body { padding: 1rem; }
+            .dashboard-row { grid-template-columns: 1fr; }
+            .card-value { font-size: 2rem; }
+        }
+
+        .refresh-icon {
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1><i class="fas fa-chart-line" style="margin-right: 12px; color:#3b82f6;"></i> Control de Aforo Inteligente</h1>
+        <div class="badge"><i class="fas fa-sync-alt" id="refreshIcon"></i> Actualización cada 5s · Datos desde Supabase</div>
+    </div>
+
+    <!-- Tarjetas KPI -->
+    <div class="kpi-grid">
+        <div class="card">
+            <div class="card-title"><i class="fas fa-users"></i> Últimas personas</div>
+            <div class="card-value" id="lastPersonas">--</div>
+            <span class="card-unit">personas detectadas</span>
+        </div>
+        <div class="card">
+            <div class="card-title"><i class="fas fa-door-open"></i> Aforo máximo</div>
+            <div class="card-value" id="maxCapacity">--</div>
+            <span class="card-unit">capacidad límite</span>
+        </div>
+        <div class="card">
+            <div class="card-title"><i class="fas fa-flag-checkered"></i> Estado actual</div>
+            <div class="card-value" id="statusText">--</div>
+            <div id="statusBadge" class="alert-status"></div>
+        </div>
+        <div class="card">
+            <div class="card-title"><i class="far fa-clock"></i> Última actualización</div>
+            <div class="card-value" id="lastUpdate" style="font-size: 1.2rem; font-weight: 500;">--</div>
+        </div>
+    </div>
+
+    <!-- Gráfico + Tabla -->
+    <div class="dashboard-row">
+        <div class="chart-container">
+            <h3><i class="fas fa-chart-line"></i> Evolución últimos registros (últimas 24h)</h3>
+            <canvas id="aforoChart" width="400" height="250" style="max-height: 320px;"></canvas>
+        </div>
+        <div class="table-container">
+            <h3><i class="fas fa-table-list"></i> Últimos registros</h3>
+            <table id="tablaRegistros">
+                <thead>
+                    <tr><th>Fecha/Hora</th><th>Personas</th><th>Aforo máx</th><th>Estado</th></tr>
+                </thead>
+                <tbody id="tablaBody">
+                    <tr><td colspan="4" style="text-align:center">Cargando datos...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="footer-note">
+        <i class="fas fa-database"></i> Fuente: Supabase · Datos en tiempo real desde el sistema de detección YOLO
+    </div>
+</div>
+
+<script>
+    // =================== CONFIGURACIÓN SUPABASE (CAMBIA AQUÍ TUS CREDENCIALES) ===================
+    const SUPABASE_URL = "https://vvsbwpjxwdpzuepwccug.supabase.co";      // <-- REEMPLAZAR
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZ2c2J3cGp4d2RwenVlcHdjY3VnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI3NDQ0MTksImV4cCI6MjA4ODMyMDQxOX0.Jp5Eig_KtEkl5U-pFJMbTp1Eo55d-45OZi6j0Wr_GCI";                    // <-- REEMPLAZAR
+    const TABLE_NAME = "aforo_registros";
+    // ==========================================================================================
+
+    let chart;          // instancia de Chart.js
+    let lastFetchTime = null;
+
+    // Función para obtener datos desde Supabase (últimos 100 registros ordenados desc)
+    async function fetchAforoData() {
+        if (!SUPABASE_URL.includes("TU_PROYECTO")) {
+            try {
+                // Construir query: obtener los últimos 100 registros ordenados por timestamp DESC
+                const url = `${SUPABASE_URL}/rest/v1/${TABLE_NAME}?select=*&order=timestamp.desc&limit=100`;
+                const response = await fetch(url, {
+                    headers: {
+                        "apikey": SUPABASE_ANON_KEY,
+                        "Authorization": `Bearer ${SUPABASE_ANON_KEY}`
+                    }
+                });
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                const data = await response.json();
+                return data;
+            } catch (err) {
+                console.error("Error al obtener datos:", err);
+                // Mostrar error sutil en la tabla
+                document.getElementById("tablaBody").innerHTML = '<tr><td colspan="4">❌ Error conectando a Supabase. Verifica URL y clave anónima.</td></tr>';
+                return [];
+            }
+        } else {
+            document.getElementById("tablaBody").innerHTML = '<tr><td colspan="4">⚠️ Configura primero SUPABASE_URL y ANON_KEY en el código.</td></tr>';
+            return [];
+        }
+    }
+
+    // Actualizar UI (tarjetas, tabla y gráfico)
+    async function refreshDashboard() {
+        const registros = await fetchAforoData();
+        if (!registros.length) return;
+
+        // 1. Último registro (más reciente por timestamp)
+        const ultimo = registros[0];
+        const personasActual = ultimo.personas_detectadas;
+        const aforoMax = ultimo.aforo_maximo;
+        const superaLimite = ultimo.supera_limite;
+        const timestampUltimo = new Date(ultimo.timestamp).toLocaleString();
+
+        // Tarjetas
+        document.getElementById("lastPersonas").innerText = personasActual;
+        document.getElementById("maxCapacity").innerText = aforoMax;
+        const statusSpan = document.getElementById("statusText");
+        const statusBadge = document.getElementById("statusBadge");
+        if (superaLimite) {
+            statusSpan.innerHTML = `⚠️ Excedido`;
+            statusBadge.innerHTML = '🔴 ¡Supera el aforo!';
+            statusBadge.className = 'alert-status status-warning';
+        } else {
+            statusSpan.innerHTML = `✅ Dentro del límite`;
+            statusBadge.innerHTML = '🟢 Aforo seguro';
+            statusBadge.className = 'alert-status status-safe';
+        }
+        document.getElementById("lastUpdate").innerHTML = timestampUltimo;
+
+        // 2. Actualizar tabla (mostrar hasta 10 más recientes)
+        const tbody = document.getElementById("tablaBody");
+        tbody.innerHTML = "";
+        const mostrar = registros.slice(0, 10);
+        mostrar.forEach(reg => {
+            const row = tbody.insertRow();
+            const fecha = new Date(reg.timestamp).toLocaleString();
+            const personas = reg.personas_detectadas;
+            const maximo = reg.aforo_maximo;
+            const estado = reg.supera_limite ? '<span class="badge-limit badge-exceed">Excede</span>' : '<span class="badge-limit">Normal</span>';
+            row.insertCell(0).innerText = fecha;
+            row.insertCell(1).innerText = personas;
+            row.insertCell(2).innerText = maximo;
+            row.insertCell(3).innerHTML = estado;
+        });
+
+        // 3. Preparar datos para gráfico (últimas 24 horas o últimos 30 registros, según timestamp)
+        const ahora = new Date();
+        const hace24h = new Date(ahora.getTime() - 24 * 60 * 60 * 1000);
+        // Filtrar registros de las últimas 24h (si hay datos más antiguos no se muestran)
+        const registros24h = registros.filter(reg => new Date(reg.timestamp) >= hace24h);
+        // Ordenar ascendente para la línea de tiempo
+        const dataAsc = [...registros24h].reverse(); 
+        const labels = dataAsc.map(r => {
+            const d = new Date(r.timestamp);
+            return d.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+        });
+        const personasData = dataAsc.map(r => r.personas_detectadas);
+        const aforoLine = dataAsc.map(r => r.aforo_maximo); // línea de límite (constante)
+        
+        if (chart) {
+            chart.data.labels = labels;
+            chart.data.datasets[0].data = personasData;
+            chart.data.datasets[1].data = aforoLine;
+            chart.update();
+        } else {
+            // Inicializar gráfico
+            const ctx = document.getElementById('aforoChart').getContext('2d');
+            chart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Personas detectadas',
+                            data: personasData,
+                            borderColor: '#3b82f6',
+                            backgroundColor: 'rgba(59,130,246,0.05)',
+                            borderWidth: 3,
+                            tension: 0.3,
+                            pointRadius: 4,
+                            pointBackgroundColor: '#3b82f6',
+                            fill: true,
+                        },
+                        {
+                            label: 'Aforo máximo',
+                            data: aforoLine,
+                            borderColor: '#ef4444',
+                            borderWidth: 2,
+                            borderDash: [6, 6],
+                            pointRadius: 0,
+                            fill: false,
+                            tension: 0.1,
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        tooltip: { mode: 'index', intersect: false },
+                        legend: { position: 'top' }
+                    },
+                    scales: {
+                        y: { beginAtZero: true, title: { display: true, text: 'Número de personas' } },
+                        x: { title: { display: true, text: 'Hora' }, ticks: { maxRotation: 45, autoSkip: true } }
+                    }
+                }
+            });
+        }
+
+        // Animación del ícono de refresco
+        const icon = document.getElementById("refreshIcon");
+        icon.classList.add("refresh-icon");
+        setTimeout(() => icon.classList.remove("refresh-icon"), 500);
+    }
+
+    // polling cada 5 segundos
+    let intervalId;
+    function startPolling() {
+        refreshDashboard();
+        intervalId = setInterval(refreshDashboard, 5000);
+    }
+
+    // Arrancar cuando la página esté lista
+    document.addEventListener("DOMContentLoaded", () => {
+        startPolling();
+    });
+</script>
+</body>
+</html>

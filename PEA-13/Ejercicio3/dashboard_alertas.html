@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | Alertas Zona Prohibida</title>
+    <!-- Google Fonts + Font Awesome + Chart.js -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #e2e8f0;
+            padding: 1.5rem;
+            min-height: 100vh;
+        }
+        .container { max-width: 1400px; margin: 0 auto; }
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(120deg, #f97316, #ef4444);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+        }
+        .badge {
+            background: #334155;
+            padding: 0.5rem 1.2rem;
+            border-radius: 60px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: #f1f5f9;
+        }
+        .badge i { margin-right: 6px; color: #f97316; }
+
+        /* Tarjetas KPI */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.2rem;
+            margin-bottom: 2rem;
+        }
+        .card {
+            background: #1e293b;
+            border-radius: 28px;
+            padding: 1.2rem 1rem;
+            border: 1px solid #334155;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.2);
+            transition: transform 0.2s;
+        }
+        .card:hover { transform: translateY(-4px); background: #2d3a5e; }
+        .card-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #94a3b8;
+            margin-bottom: 0.5rem;
+        }
+        .card-value {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: white;
+        }
+        .card-unit { font-size: 0.8rem; color: #cbd5e1; margin-left: 4px; }
+        .last-update-small { font-size: 0.7rem; color: #94a3b8; margin-top: 0.5rem; }
+
+        /* Fila gráfico + tabla */
+        .dashboard-row {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 1.5rem;
+            margin-bottom: 1.8rem;
+        }
+        .chart-box, .table-box {
+            background: #1e293b;
+            border-radius: 28px;
+            padding: 1.2rem;
+            border: 1px solid #334155;
+        }
+        .chart-box h3, .table-box h3 {
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #facc15;
+        }
+        canvas { max-height: 280px; width: 100%; }
+        .table-responsive {
+            overflow-x: auto;
+            max-height: 400px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.8rem;
+        }
+        th, td {
+            text-align: left;
+            padding: 10px 5px;
+            border-bottom: 1px solid #334155;
+        }
+        th { color: #facc15; font-weight: 600; }
+        td { color: #cbd5e1; }
+        .alert-badge {
+            background: #ef4444;
+            padding: 2px 8px;
+            border-radius: 50px;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 2rem;
+            font-size: 0.7rem;
+            color: #64748b;
+        }
+        .refresh-icon {
+            animation: spin 0.6s linear;
+        }
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        @media (max-width: 780px) {
+            .dashboard-row { grid-template-columns: 1fr; }
+            body { padding: 1rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1><i class="fas fa-shield-alt" style="color:#f97316;"></i> Monitoreo Zona Prohibida</h1>
+        <div class="badge"><i class="fas fa-sync-alt" id="refreshIcon"></i> Actualización cada 3s · Datos en tiempo real</div>
+    </div>
+
+    <!-- Tarjetas KPI -->
+    <div class="kpi-grid">
+        <div class="card"><div class="card-title"><i class="fas fa-chart-line"></i> Total alertas históricas</div><div class="card-value" id="totalAlertas">0</div></div>
+        <div class="card"><div class="card-title"><i class="fas fa-calendar-day"></i> Alertas hoy</div><div class="card-value" id="alertasHoy">0</div></div>
+        <div class="card"><div class="card-title"><i class="fas fa-clock"></i> Última alerta</div><div class="card-value" id="ultimaAlerta" style="font-size: 1.1rem;">--</div><div class="last-update-small" id="ultimaTimestamp"></div></div>
+        <div class="card"><div class="card-title"><i class="fas fa-chart-simple"></i> Promedio diario</div><div class="card-value" id="promedioDiario">0</div><div class="card-unit">alertas/día</div></div>
+    </div>
+
+    <!-- Gráfico + tabla -->
+    <div class="dashboard-row">
+        <div class="chart-box">
+            <h3><i class="fas fa-chart-bar"></i> Alertas por hora (últimas 24h)</h3>
+            <canvas id="hourlyChart" width="400" height="250"></canvas>
+        </div>
+        <div class="table-box">
+            <h3><i class="fas fa-list-ul"></i> Últimas 10 alertas</h3>
+            <div class="table-responsive">
+                <table id="alertasTable">
+                    <thead><tr><th>Fecha/Hora</th><th>Coordenadas intruso</th><th>Zona afectada</th><th>Alerta</th></tr></thead>
+                    <tbody id="tablaBody"><tr><td colspan="4">Cargando datos...</td></tr></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="footer">
+        <i class="fas fa-database"></i> Fuente: Supabase · Almacenamiento de eventos de intrusión
+    </div>
+</div>
+
+<script>
+    // =========== CREDENCIALES SUPABASE (verifica que sean correctas) ===========
+    const SUPABASE_URL = "https://vvsbwpjxwdpzuepwccug.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZ2c2J3cGp4d2RwenVlcHdjY3VnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI3NDQ0MTksImV4cCI6MjA4ODMyMDQxOX0.Jp5Eig_KtEkl5U-pFJMbTp1Eo55d-45OZi6j0Wr_GCI";
+    const TABLE_NAME = "zona_prohibida_eventos";
+    // ===========================================================================
+
+    let hourlyChart = null;
+    let refreshInterval;
+
+    // Función para obtener datos desde Supabase
+    async function fetchAlertas() {
+        try {
+            // Obtener últimos 1000 registros ordenados por timestamp DESC
+            const url = `${SUPABASE_URL}/rest/v1/${TABLE_NAME}?select=*&order=timestamp.desc&limit=1000`;
+            const response = await fetch(url, {
+                headers: {
+                    "apikey": SUPABASE_ANON_KEY,
+                    "Authorization": `Bearer ${SUPABASE_ANON_KEY}`
+                }
+            });
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            const data = await response.json();
+            return data;
+        } catch (err) {
+            console.error("Error fetchAlertas:", err);
+            return [];
+        }
+    }
+
+    // Procesar datos y actualizar UI
+    async function updateDashboard() {
+        const alertas = await fetchAlertas();
+        if (!alertas.length) {
+            document.getElementById("tablaBody").innerHTML = '<tr><td colspan="4">⚠️ No hay registros de alertas aún. Ejecuta el sistema de zona prohibida.</td></tr>';
+            return;
+        }
+
+        // 1. Totales
+        const total = alertas.length;
+        // Alertas hoy: comparar fecha con hoy
+        const hoy = new Date().toISOString().slice(0,10);
+        const alertasHoy = alertas.filter(a => a.timestamp.slice(0,10) === hoy).length;
+        // Última alerta
+        const ultima = alertas[0];
+        const fechaUltima = new Date(ultima.timestamp);
+        const tiempoRelativo = timeAgo(fechaUltima);
+        // Promedio diario (últimos 30 días)
+        const dias = 30;
+        const hace30dias = new Date(Date.now() - dias*24*60*60*1000);
+        const alertas30dias = alertas.filter(a => new Date(a.timestamp) >= hace30dias).length;
+        const promedioDiario = (alertas30dias / dias).toFixed(1);
+
+        document.getElementById("totalAlertas").innerText = total;
+        document.getElementById("alertasHoy").innerText = alertasHoy;
+        document.getElementById("ultimaAlerta").innerHTML = `<span style="font-size:1.8rem;">⚠️</span> ${tiempoRelativo}`;
+        document.getElementById("ultimaTimestamp").innerText = fechaUltima.toLocaleString();
+        document.getElementById("promedioDiario").innerText = promedioDiario;
+
+        // 2. Gráfico por hora (últimas 24h)
+        const ahora = new Date();
+        const hace24h = new Date(ahora.getTime() - 24*60*60*1000);
+        const alertas24h = alertas.filter(a => new Date(a.timestamp) >= hace24h);
+        // Crear array de 24 horas (0..23)
+        const horas = Array(24).fill(0);
+        alertas24h.forEach(a => {
+            let hora = new Date(a.timestamp).getHours();
+            horas[hora] += 1;
+        });
+        const labels = Array.from({length:24}, (_,i) => `${i}:00`);
+        if (hourlyChart) {
+            hourlyChart.data.datasets[0].data = horas;
+            hourlyChart.update();
+        } else {
+            const ctx = document.getElementById('hourlyChart').getContext('2d');
+            hourlyChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Número de intrusiones',
+                        data: horas,
+                        backgroundColor: '#f97316',
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: { legend: { position: 'top', labels: { color: '#cbd5e1' } } },
+                    scales: {
+                        y: { beginAtZero: true, ticks: { stepSize: 1, color: '#94a3b8' } },
+                        x: { ticks: { color: '#94a3b8', maxRotation: 45, autoSkip: true } }
+                    }
+                }
+            });
+        }
+
+        // 3. Tabla de últimas 10 alertas
+        const ultimas10 = alertas.slice(0, 10);
+        const tbody = document.getElementById("tablaBody");
+        tbody.innerHTML = "";
+        ultimas10.forEach(alerta => {
+            const row = tbody.insertRow();
+            const fecha = new Date(alerta.timestamp).toLocaleString();
+            row.insertCell(0).innerText = fecha;
+            // Extraer coordenadas del intruso desde persona_bbox (JSON)
+            let bbox = alerta.persona_bbox;
+            if (typeof bbox === 'string') bbox = JSON.parse(bbox);
+            const coordStr = `(${bbox.x1},${bbox.y1}) → (${bbox.x2},${bbox.y2})`;
+            row.insertCell(1).innerText = coordStr;
+            // Zona afectada: rectángulo del área
+            let rect = alerta.rectangulo_area;
+            if (typeof rect === 'string') rect = JSON.parse(rect);
+            const zonaStr = `(${rect.x1},${rect.y1}) → (${rect.x2},${rect.y2})`;
+            row.insertCell(2).innerText = zonaStr;
+            row.insertCell(3).innerHTML = '<span class="alert-badge">INTRUSIÓN</span>';
+        });
+
+        // Animación ícono refresh
+        const icon = document.getElementById("refreshIcon");
+        icon.classList.add("refresh-icon");
+        setTimeout(() => icon.classList.remove("refresh-icon"), 400);
+    }
+
+    // Utilidad: tiempo relativo
+    function timeAgo(date) {
+        const seconds = Math.floor((new Date() - date) / 1000);
+        let interval = Math.floor(seconds / 3600);
+        if (interval >= 24) return `hace ${Math.floor(interval / 24)} días`;
+        if (interval >= 1) return `hace ${interval} horas`;
+        interval = Math.floor(seconds / 60);
+        if (interval >= 1) return `hace ${interval} minutos`;
+        return `hace ${seconds} segundos`;
+    }
+
+    // Polling cada 3 segundos
+    function startPolling() {
+        updateDashboard();
+        if (refreshInterval) clearInterval(refreshInterval);
+        refreshInterval = setInterval(updateDashboard, 3000);
+    }
+
+    document.addEventListener("DOMContentLoaded", startPolling);
+</script>
+</body>
+</html>

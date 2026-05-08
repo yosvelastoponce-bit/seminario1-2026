@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Animales - Con conteo visible</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f0f4fc 0%, #e6ecf6 100%);
+            padding: 2rem;
+            min-height: 100vh;
+        }
+        .container { max-width: 1300px; margin: 0 auto; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem; }
+        h1 { font-size: 1.9rem; font-weight: 700; background: linear-gradient(120deg, #1e293b, #2d3a5e); background-clip: text; -webkit-background-clip: text; color: transparent; }
+        .badge { background: white; padding: 0.5rem 1.2rem; border-radius: 40px; font-size: 0.85rem; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1.2rem; margin-bottom: 2rem; }
+        .specie-card {
+            background: white;
+            border-radius: 28px;
+            padding: 1.2rem;
+            text-align: center;
+            transition: 0.2s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            border: 1px solid rgba(0,0,0,0.03);
+        }
+        .specie-card:hover { transform: translateY(-5px); box-shadow: 0 15px 30px rgba(0,0,0,0.1); }
+        .specie-icon { font-size: 2.5rem; }
+        .specie-name { font-weight: 700; text-transform: capitalize; margin: 0.5rem 0; font-size: 1.1rem; color: #1e293b; }
+        .specie-total {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: #0f172a;
+            background: #f1f5f9;
+            display: inline-block;
+            padding: 0.2rem 1rem;
+            border-radius: 60px;
+            margin-top: 0.2rem;
+        }
+        .dashboard-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.8rem; background: white; border-radius: 32px; padding: 1.5rem; margin-bottom: 1.5rem; }
+        .chart-container { display: flex; flex-direction: column; align-items: center; }
+        canvas { max-width: 280px; max-height: 280px; }
+        .stats-container { padding-left: 1rem; }
+        .total-animals { background: #f8fafc; border-radius: 24px; padding: 1rem; text-align: center; margin-bottom: 1rem; }
+        .total-animals .number { font-size: 2.5rem; font-weight: 800; color: #3b82f6; }
+        .recent-section { background: white; border-radius: 28px; padding: 1.2rem; margin-top: 1rem; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+        th, td { text-align: left; padding: 10px 6px; border-bottom: 1px solid #eef2f0; }
+        .error-box { background: #fee2e2; border-left: 5px solid #ef4444; padding: 1rem; border-radius: 16px; margin-bottom: 1rem; font-size: 0.85rem; }
+        .btn-test { background: #3b82f6; color: white; border: none; padding: 0.5rem 1rem; border-radius: 30px; cursor: pointer; margin-left: 1rem; }
+        @media (max-width: 780px) { .dashboard-row { grid-template-columns: 1fr; } body { padding: 1rem; } }
+        .refresh-icon { animation: spin 0.6s linear; }
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1><i class="fas fa-paw" style="color:#3b82f6;"></i> Clasificador de Animales · Dashboard</h1>
+        <div class="badge"><i class="fas fa-sync-alt" id="refreshIcon"></i> Actualización cada 5s <button class="btn-test" id="testBtn">Probar conexión</button></div>
+    </div>
+
+    <div id="errorPanel" style="display: none;" class="error-box"></div>
+
+    <div class="cards-grid" id="cardsContainer">
+        <div class="specie-card" data-especie="cat"><div class="specie-icon">🐱</div><div class="specie-name">gato</div><div class="specie-total">--</div></div>
+        <div class="specie-card" data-especie="dog"><div class="specie-icon">🐶</div><div class="specie-name">perro</div><div class="specie-total">--</div></div>
+        <div class="specie-card" data-especie="horse"><div class="specie-icon">🐴</div><div class="specie-name">caballo</div><div class="specie-total">--</div></div>
+        <div class="specie-card" data-especie="sheep"><div class="specie-icon">🐑</div><div class="specie-name">oveja</div><div class="specie-total">--</div></div>
+        <div class="specie-card" data-especie="cow"><div class="specie-icon">🐄</div><div class="specie-name">vaca</div><div class="specie-total">--</div></div>
+    </div>
+
+    <div class="dashboard-row">
+        <div class="chart-container"><h3>Distribución por especie</h3><canvas id="animalPieChart" width="300" height="300"></canvas></div>
+        <div class="stats-container">
+            <h3>Resumen acumulado</h3>
+            <div class="total-animals"><div class="label">Total animales registrados</div><div class="number" id="totalAllAnimals">0</div></div>
+            <div id="extraStats"></div>
+            <div class="last-update" id="lastUpdateTime">--</div>
+        </div>
+    </div>
+
+    <div class="recent-section">
+        <h3>Últimos 5 conteos</h3>
+        <div class="table-responsive"><table id="recentTable"><thead><tr><th>Fecha/Hora</th><th>Especie</th><th>Cantidad</th><th>Total instante</th></tr></thead><tbody id="recentTableBody"><tr><td colspan="4">Cargando......</td></tr></tbody></table></div>
+    </div>
+    <div class="footer-note" style="text-align:center; margin-top:1rem; font-size:0.7rem;">Datos desde Supabase · Los números en tarjetas se actualizan automáticamente</div>
+</div>
+
+<script>
+    // Credenciales de Supabase
+    const SUPABASE_URL = "https://vvsbwpjxwdpzuepwccug.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZ2c2J3cGp4d2RwenVlcHdjY3VnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI3NDQ0MTksImV4cCI6MjA4ODMyMDQxOX0.Jp5Eig_KtEkl5U-pFJMbTp1Eo55d-45OZi6j0Wr_GCI";
+    const TABLE_NAME = "animal_counts";
+    
+    let pieChart;
+    let refreshInterval;
+
+    const speciesMap = {
+        cat: { name: "gato", icon: "🐱" },
+        dog: { name: "perro", icon: "🐶" },
+        horse: { name: "caballo", icon: "🐴" },
+        sheep: { name: "oveja", icon: "🐑" },
+        cow: { name: "vaca", icon: "🐄" }
+    };
+    const speciesList = Object.keys(speciesMap); // ["cat","dog","horse","sheep","cow"]
+
+    function showError(message) {
+        const panel = document.getElementById("errorPanel");
+        panel.innerHTML = `<i class="fas fa-exclamation-triangle"></i> ${message}`;
+        panel.style.display = "block";
+        setTimeout(() => panel.style.display = "none", 8000);
+        console.error(message);
+    }
+
+    async function testConnection() {
+        try {
+            const url = `${SUPABASE_URL}/rest/v1/${TABLE_NAME}?limit=1`;
+            const res = await fetch(url, {
+                headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": `Bearer ${SUPABASE_ANON_KEY}` }
+            });
+            if (res.ok) {
+                const data = await res.json();
+                alert(`Conexión OK. Registros encontrados: ${data.length} (muestra 1). Si 0, tabla vacía.`);
+            } else {
+                alert(`Error HTTP ${res.status}. Verifica tabla y políticas RLS.`);
+            }
+        } catch (err) {
+            alert("Error de conexión. Asegúrate de servir el HTML con un servidor local (http://)");
+        }
+    }
+
+    async function fetchData() {
+        try {
+            const url = `${SUPABASE_URL}/rest/v1/${TABLE_NAME}?select=especie,cantidad,timestamp,total_animales&order=timestamp.desc&limit=5000`;
+            const response = await fetch(url, {
+                headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": `Bearer ${SUPABASE_ANON_KEY}` }
+            });
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            const data = await response.json();
+            return data;
+        } catch (err) {
+            showError(`Error al obtener datos: ${err.message}`);
+            return [];
+        }
+    }
+
+    async function updateDashboard() {
+        const rawData = await fetchData();
+        let totals = { cat:0, dog:0, horse:0, sheep:0, cow:0 };
+        let totalAll = 0;
+        
+        if (rawData.length) {
+            for (let row of rawData) {
+                const esp = row.especie;
+                if (totals.hasOwnProperty(esp)) totals[esp] += row.cantidad;
+            }
+            totalAll = Object.values(totals).reduce((a,b) => a+b, 0);
+        }
+
+        // Actualizar tarjetas directamente por el atributo data-especie
+        for (let especie of speciesList) {
+            const card = document.querySelector(`.specie-card[data-especie="${especie}"]`);
+            if (card) {
+                const totalSpan = card.querySelector(".specie-total");
+                if (totalSpan) totalSpan.innerText = totals[especie];
+            }
+        }
+        
+        // Actualizar total general
+        document.getElementById("totalAllAnimals").innerText = totalAll;
+        
+        // Extra stats
+        const extraDiv = document.getElementById("extraStats");
+        extraDiv.innerHTML = "<ul style='list-style:none; padding-left:0;'>" + 
+            speciesList.map(sp => `<li><strong>${speciesMap[sp].name}</strong>: ${totals[sp]} acumulados</li>`).join('') + "</ul>";
+        
+        // Gráfico de pastel
+        const labels = speciesList.map(sp => speciesMap[sp].name);
+        const dataValues = speciesList.map(sp => totals[sp]);
+        if (pieChart) {
+            pieChart.data.datasets[0].data = dataValues;
+            pieChart.update();
+        } else {
+            const ctx = document.getElementById('animalPieChart').getContext('2d');
+            pieChart = new Chart(ctx, {
+                type: 'pie',
+                data: { labels, datasets: [{ data: dataValues, backgroundColor: ['#f97316','#3b82f6','#10b981','#8b5cf6','#ef4444'] }] },
+                options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+            });
+        }
+        
+        // Tabla reciente
+        const recent = rawData.slice(0, 5);
+        const tbody = document.getElementById("recentTableBody");
+        tbody.innerHTML = "";
+        if (recent.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="4">⚠️ No hay registros todavía. Ejecuta el clasificador Python.</td></tr>';
+        } else {
+            for (let reg of recent) {
+                const row = tbody.insertRow();
+                row.insertCell(0).innerText = new Date(reg.timestamp).toLocaleString();
+                row.insertCell(1).innerText = speciesMap[reg.especie]?.name || reg.especie;
+                row.insertCell(2).innerText = reg.cantidad;
+                row.insertCell(3).innerText = reg.total_animales;
+            }
+        }
+        
+        document.getElementById("lastUpdateTime").innerHTML = `Última actualización: ${new Date().toLocaleTimeString()}`;
+        const icon = document.getElementById("refreshIcon");
+        icon.classList.add("refresh-icon");
+        setTimeout(() => icon.classList.remove("refresh-icon"), 500);
+    }
+
+    document.getElementById("testBtn").addEventListener("click", testConnection);
+    document.addEventListener("DOMContentLoaded", () => {
+        updateDashboard();
+        refreshInterval = setInterval(updateDashboard, 5000);
+    });
+</script>
+</body>
+</html>
